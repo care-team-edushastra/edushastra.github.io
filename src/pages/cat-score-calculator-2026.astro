@@ -247,8 +247,8 @@ const ld = [
     </form>
 
     <section id="gate" class="glass-gold mt-6 hidden rounded-3xl p-6 text-center">
-      <h2 class="font-display text-2xl font-bold text-ink-100">Log in to see your percentile</h2>
-      <p class="mt-2 text-ink-200">It takes one tap with Google. Your marks are saved and your result shows when you return.</p>
+      <h2 class="font-display text-2xl font-bold text-ink-100">Log in to see your marks and percentile</h2>
+<p class="mt-2 text-ink-200">It takes one tap with Google. After login you come back here and your marks and percentile are shown.</p>
       <button id="google" type="button" class="btn mt-4 rounded-full px-7 py-3 font-semibold">Continue with Google</button>
       <p id="gate-error" role="alert" class="mt-3 text-sm text-red-700"></p>
     </section>
@@ -537,13 +537,20 @@ const ld = [
     return { out, matched }
   }
 
-  function handleSheet(html) {
+async function handleSheet(html) {
     const err = $('read-error')
     err.textContent = ''
     const { slot, qs } = parseSheet(html)
     if (!qs.length) { err.textContent = 'We could not read this file. Save the response sheet as a complete HTML page and try again, or enter your marks in the percentile predictor.'; return }
     const { out, matched } = addMarks(qs)
     if (!matched) { err.textContent = 'The answer key for these questions is not available yet. Please check again later, or enter your marks in the percentile predictor.'; return }
+      const { data: sess } = await supabase.auth.getSession()
+    if (!sess.session) {
+      try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa) })) } catch (x) {}
+      $('gate').classList.remove('hidden')
+      $('gate').scrollIntoView({ behavior: 'smooth' })
+      return
+    }
     review.elements.slot.value = slot
     KEYS.forEach((k) => { review.elements[k].value = String(out[k]) })
     $('read-note').textContent = 'We read ' + qs.length + ' questions and matched ' + matched + ' with the answer key.' +
@@ -558,7 +565,7 @@ const ld = [
     if (!file) return
     $('file-name').textContent = file.name
     if (file.size > 5_000_000) { $('read-error').textContent = 'This file is too large. Please upload the response sheet HTML file.'; return }
-    try { handleSheet(await file.text()) } catch (x) { $('read-error').textContent = 'We could not open this file. Please try again.' }
+       try { await handleSheet(await file.text()) } catch (x) { $('read-error').textContent = 'We could not open this file. Please try again.' }
   }
   $('file').addEventListener('change', (e) => readFile(e.target.files[0]))
   const drop = $('drop')
@@ -578,7 +585,7 @@ const ld = [
     try {
       const r = await fetch(SHEET_API + '?u=' + encodeURIComponent(url))
       if (!r.ok) throw new Error(String(r.status))
-      handleSheet(await r.text())
+      await handleSheet(await r.text())
     } catch (x) {
       err.textContent = 'We could not open this link. Save the response sheet as an HTML file and upload it instead.'
     }
