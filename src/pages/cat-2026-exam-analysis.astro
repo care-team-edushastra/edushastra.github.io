@@ -1,0 +1,403 @@
+---
+// src/pages/cat-2026-exam-analysis.astro
+const U = "https://www.edushastra.com";
+const PAGE = `${U}/cat-2026-exam-analysis/`;
+const TITLE = "CAT 2026 Exam Analysis: Slot 1, 2 & 3 Difficulty & Good Attempts";
+const DESC = "Get detailed CAT 2026 Exam Analysis for Slots 1, 2 & 3 by EduShastra. Find the toughest slot, section-wise good attempts, and expected IIM cutoffs now.";
+const PUBLISHED = "2026-11-30T09:00:00+05:30";
+
+const faqs = [
+  ["What was the difficulty level of CAT 2026?", "In EduShastra's analysis, CAT 2026 was moderate overall. DILR was the toughest section in Slots 1 and 2, VARC was moderate and Quant was easy to moderate. Slot 3 was the most uneven slot, with a tougher DILR and Quant in places."],
+  ["How many questions were there in CAT 2026?", "CAT 2026 had 68 questions carrying 204 marks: 24 in VARC, 22 in DILR and 22 in QA. Each section had 40 minutes, for a total of 120 minutes. About 25 of the questions were TITA (non-MCQ)."],
+  ["What were the good attempts in CAT 2026?", "Our estimate of good attempts is about 38–45 in Slot 1, 40–43 in Slot 2 and 34–43 in Slot 3. Accuracy matters as much as the number of attempts."],
+  ["Was CAT 2026 easier than CAT 2025?", "EduShastra rates CAT 2026 as moderate, compared with moderate to difficult in CAT 2025. Quant was the main difference, with easy to moderate questions and about 12–18 good attempts depending on the slot."],
+  ["What changed in the CAT 2026 VARC section?", "Vocabulary-based cloze questions appeared in place of odd-one-out questions. Reading comprehension stayed at four passages with 16 questions."],
+  ["How many marks are expected for 99 percentile in CAT 2026?", "EduShastra expects a scaled score of about 85+ to fetch 99 percentile, about 62+ for 95 percentile and about 51+ for 90 percentile."],
+  ["When will CAT 2026 results be declared?", "Results are expected in the first week of January 2027, as per the information bulletin. Scorecards are available on iimcat.ac.in."]
+];
+
+const u = (p: string) => (p.startsWith("http") ? p : U + p);
+const menu: [string, string, [string, string][]?][] = [
+  ["Home", "/"],
+  ["About Us", "/about-us/"],
+  ["Courses", "/courses/", [["CAT 2027 Coaching", "/cat-2027-coaching"], ["Live Online Academy", "/live-online-academy/"], ["GMAT Preparation", "/gmat-coaching/"], ["GMCAT Prep", "/gmat-cat-coaching/"], ["CAT Preparation", "/cat-coaching/"], ["CUET (UG) 2026 & 2027", "/common-universities-entrance-test/"], ["SAT Preparation", "/sat-preparation/"], ["XAT Preparation", "/xat-preparation/"], ["SNAP Preparation", "/snap-preparation/"], ["NMAT Preparation", "/nmat-preparation/"], ["Mapping Test", "/new-mapping-test/"], ["Profile Evaluator", "/profile-evaluator/"]]],
+  ["Free Coaching", "/free-study-suite/", [["Free Daily Practice Tests", "/daily-free-practice-test/"], ["Free CAT Sectional Tests", "/cat-mocks/"], ["Free CAT 2026 Mocks", "/free-cat-mocks/"], ["Student Login", "https://edushastra-free.onrender.com/"]]],
+  ["Why Us?", "/why-us/"],
+  ["All Results", "/edushastra-results/", [["Profile Evaluator", "/profile-evaluator/"], ["2025 Results", "/edushastra-caresults/"], ["2024 Results", "/cat-2024-results/"], ["2023 Results", "/cat-2023-results/"], ["2022 Results", "/cat-2022-results/"]]],
+  ["Blog", "/blog/"],
+  ["Contact Us", "/contact-us/"],
+];
+
+type Tbl = { head: string[]; rows: string[][] };
+const tbl = (t: Tbl) => `<div class="glass rounded-2xl overflow-hidden my-5"><div class="overflow-x-auto"><table class="w-full text-sm min-w-[520px]"><thead><tr class="border-b border-ink-100/15">${t.head.map((h) => `<th scope="col" class="text-left px-5 py-3 font-display text-ink-100">${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr class="border-b border-ink-100/10 last:border-0 odd:bg-ink-100/[0.03]">${r.map((c, i) => (i ? `<td class="px-5 py-3 text-ink-200">${c}</td>` : `<th scope="row" class="text-left px-5 py-3 font-display text-brand-400">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+
+const stats = [["68", "Questions"], ["204", "Total marks"], ["120 min", "Duration"], ["3", "Slots"]];
+
+const T: Record<string, Tbl> = {
+  glance: { head: ["Section", "Slot 1 (8:30 AM)", "Slot 2 (12:30 PM)", "Slot 3 (4:30 PM)"], rows: [
+    ["VARC", "	Moderate to difficult", "Difficult", "Moderate to Difficult"],
+    ["DILR", "Moderate to difficult", "Difficult", "Moderate"],
+    ["Quant", "Moderate to difficult", "Moderate to difficult", "Moderate"],
+    ["Overall", "Moderate", "Moderate to Difficult", "Moderate to Difficult"]] },
+  attempts: { head: ["Section", "Slot 1", "Slot 2", "Slot 3"], rows: [
+    ["VARC", "16–20", "12–16", "13–17"],
+    ["DILR", "10–12", "8–10", "10–12"],
+    ["Quant", "12–17", "13–16", "11–14"],
+    ["Overall", "38–45", "33–42", "34–43"]] },
+  varc: { head: ["VARC parameter", "Slot 1", "Slot 2", "Slot 3"], rows: [
+    ["Total questions", "24", "24", "24"],
+    ["RC passages / questions", "4 / 16", "4 / 16", "4 / 16"],
+    ["Verbal ability questions", "8", "8", "8"],
+    ["RC themes", "Philosophy, human evolution, science", "History, law, economics, mathematics", "History, philosophy"],
+    ["Verbal ability types", "Vocabulary cloze, para summary and para jumbles", "Para summary, para jumbles and vocabulary cloze", "Para summary, para jumbles, vocabulary cloze"]] },
+  dilr: { head: ["Slot", "Sets and questions", "Set types"], rows: [
+    ["Slot 1", "22 questions", "Games and tournaments, averages and median, quant-based reasoning, routes and networks"],
+    ["Slot 2", "3 sets of 4 and 2 sets of 5 questions", "Tables, routes and networks, chart-based DI on business units, arrangement of telephone numbers"],
+    ["Slot 3", "5 sets (2 sets of 5 and 3 sets of 4 questions); 2–3 solvable", "Bar graph, missing data, time-speed-distance, teacher-assistant scheduling, a chart-based set, counts of photos of places and animals, people-based missing values and rejection of papers"]] },
+  quant: { head: ["Quant topic", "Slot 1", "Slot 2", "Slot 3"], rows: [
+    ["Arithmetic", "7–8", "7–8", "7–8"],
+    ["Algebra", "5–8", "6–9", "6–7"],
+    ["Geometry", "3–4", "3–4", "2–3"],
+    ["Number System", "1–2", "1–2", "2–3"],
+    ["Modern Mathematics", "1–4", "1–5", "1"]] },
+  diff25: { head: ["Section", "CAT 2025 (Slots 1 · 2 · 3)", "CAT 2026 (Slots 1 · 2 · 3)"], rows: [
+    ["VARC", "Moderate to Difficult · Easy to Moderate · Easy to Moderate", "Moderate · Moderate · Moderate to Difficult"],
+    ["DILR", "Difficult · Moderate to Difficult · Moderate to Difficult", "Moderate to Difficult · Moderate to Difficult · Moderate"],
+    ["Quant", "Moderate to Difficult · Moderate to Difficult · Moderate to Difficult", "Easy to Moderate · Easy to Moderate · Moderate"],
+    ["Overall", "Moderate to Difficult in all slots", "Moderate overall"]] },
+  att25: { head: ["Section", "2025 Slot 2", "2026 Slot 2", "2025 Slot 3", "2026 Slot 3"], rows: [
+    ["VARC", "12–15", "16–18", "17–18", "13–17"],
+    ["DILR", "8–9", "8–10", "9–10", "10–12"],
+    ["Quant", "15–17", "16–18", "11–12", "11–14"],
+    ["Overall", "35–42", "40–43", "37–40", "34–43"]] },
+  pct: { head: ["Percentile", "Expected CAT 2026 score"], rows: [
+    ["99", "85+"], ["98", "76+"], ["95", "62+"], ["90", "51+"], ["85", "44+"], ["80", "38+"]] },
+};
+
+const slots = [
+  { name: "Slot 1", time: "8:30 AM – 10:30 AM", verdict: "Moderate overall. DILR was the toughest section, and Quant was easier than last year.",
+    varc: "Moderate. Four reading comprehension passages on philosophy, human evolution and science were easy to read, and the questions tested inference, central idea and the author's perspective. Vocabulary-based fill-in-the-blanks appeared, and there were no odd-one-out questions.",
+    dilr: "Moderate to difficult. Sets covered games and tournaments, averages and medians, quant-based reasoning and routes and networks. Two sets were approachable while another needed long calculations, so set selection decided the section.",
+    qa: "Easy to moderate and easier than CAT 2025. Arithmetic questions were direct, Algebra used familiar approaches, and two or three questions could be solved quickly. Good attempts were 12 to 17." },
+  { name: "Slot 2", time: "12:30 PM – 2:30 PM", verdict: "Moderate overall, with a demanding DILR.",
+    varc: "Moderate. The four passages covered history, law, economics and mathematics. Verbal ability had para summary, para jumbles and new vocabulary cloze questions.",
+    dilr: "Moderate to difficult. Three sets of four questions and two sets of five were built around tables, routes and networks, a chart-based business-units set and arrangements of telephone numbers. Only a set or so was easy to crack, which kept good attempts to 8–10.",
+    qa: "Easy to moderate, with a few moderate questions. Arithmetic contributed 7–8 questions and Geometry 3–4, with 16–18 good attempts possible." },
+  { name: "Slot 3", time: "4:30 PM – 6:30 PM", verdict: "Moderate overall, but the most uneven of the three slots, with a tougher DILR and Quant in places.",
+    varc: "Moderate to difficult. Passages included history and philosophy, with para-summary and para-jumble questions and new vocabulary cloze questions replacing odd one out. Good attempts were 13–17.",
+    dilr: "Moderate, though tougher than Slots 1 and 2 for many students. Five sets (two of five questions and three of four), of which two or three were solvable. Sets included bar graph, missing data, time-speed-distance, teacher-assistant scheduling, photo counts of places and animals, and rejection of papers.",
+    qa: "Moderate, with Arithmetic and Algebra making up most of the section and Geometry, Number System and Modern Mathematics filling the rest. Good attempts were about 11–14." },
+];
+
+const chips = [["Overview", "#overview"], ["Slot-wise", "#slot-wise"], ["VARC", "#varc"], ["DILR", "#dilr"], ["Quant", "#quant"], ["Good attempts", "#attempts"], ["vs CAT 2025", "#vs-2025"], ["Percentile", "#percentile"], ["FAQs", "#faqs"]];
+
+const ld = [
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": U },
+    { "@type": "ListItem", "position": 2, "name": "CAT 2026 Exam Analysis", "item": PAGE } ] },
+  { "@context": "https://schema.org", "@type": "Article", "headline": TITLE, "description": DESC,
+    "datePublished": PUBLISHED, "dateModified": PUBLISHED, "mainEntityOfPage": PAGE,
+    "author": { "@type": "Organization", "name": "EduShastra", "url": U },
+    "publisher": { "@type": "Organization", "name": "EduShastra", "url": U } },
+  { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faqs.map(([q, a]) => ({
+    "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })) },
+];
+---
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{TITLE}</title>
+<meta name="description" content={DESC} />
+<meta name="author" content="EduShastra" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href={PAGE} />
+<link rel="icon" href="https://www.edushastra.com/wp-content/uploads/2024/09/eduShastra-logo_only-100x100.png" sizes="32x32">
+<meta property="og:title" content={TITLE} />
+<meta property="og:description" content={DESC} />
+<meta property="og:url" content={PAGE} />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="EduShastra" />
+<meta property="og:locale" content="en_IN" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+{ld.map(x => (<script type="application/ld+json" set:html={JSON.stringify(x)}></script>))}
+<script is:inline src="https://cdn.tailwindcss.com"></script>
+<script is:inline>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { display:['Syne','sans-serif'], body:['DM Sans','sans-serif'] },
+    colors: {
+      brand: { 50:'#fff1e6', 100:'#ffd8b8', 400:'#d9480f', 500:'#d9480f', 600:'#c2410c', 700:'#9a3412' },
+      ink: { 900:'#ffead6', 800:'#ffffff', 700:'#ffffff', 400:'#7a5a43', 200:'#6b4d38', 100:'#2b1708' },
+    }
+  }}}
+</script>
+<style is:global>
+  html { scroll-behavior:smooth; scroll-padding-top:5rem; }
+  body { font-family:'DM Sans',sans-serif; background:#fff6ec; color:#2b1708; }
+  h1,h2,h3,h4,.font-display { font-family:'Syne',sans-serif; }
+  :focus-visible { outline:3px solid #d9480f; outline-offset:3px; border-radius:6px; }
+  .hero-bg { background: radial-gradient(ellipse 70% 60% at 15% 50%, rgba(217,72,15,.13) 0%, transparent 60%), #fff6ec; }
+  .glass { background:#ffffff; border:1px solid rgba(43,23,8,.12); }
+  .glass-gold { background:rgba(217,72,15,.07); border:1px solid rgba(217,72,15,.25); }
+  .nav-blur { background:rgba(255,255,255,.92); backdrop-filter:blur(20px); border-bottom:1px solid rgba(43,23,8,.1); }
+  .btn { background:#d9480f; color:#ffffff; transition:filter .2s ease; }
+  .btn:hover { filter:brightness(1.1); }
+  @media (prefers-reduced-motion: reduce) { .btn { transition:none; } html { scroll-behavior:auto; } }
+</style>
+</head>
+<body class="relative overflow-x-hidden">
+
+<nav class="fixed top-0 left-0 right-0 z-50 nav-blur" aria-label="Main">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4">
+    <a href={U + "/"} class="shrink-0"><img src="https://www.edushastra.com/wp-content/uploads/2024/09/cropped-eduShastra_new_main.png" alt="EduShastra Education" width="75" height="20" class="h-7 w-auto" /></a>
+    <ul class="hidden xl:flex items-center gap-5 text-sm font-bold text-ink-200">
+      {menu.map(([label, href, sub]) => (
+        <li class="group relative">
+          <a href={u(href)} class="inline-block py-3 hover:text-brand-400">{label}{sub && <span aria-hidden="true"> ▾</span>}</a>
+          {sub && (
+            <ul class="glass absolute left-0 top-full hidden min-w-[16rem] rounded-xl p-2 shadow-lg group-hover:block group-focus-within:block">
+              {sub.map(([l, h]) => <li><a href={u(h)} class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-400">{l}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+    <div class="flex items-center gap-3">
+      <a href={u("/cat-percentile-predictor/")} class="btn hidden sm:inline-block text-sm font-semibold px-5 py-2.5 rounded-full">Percentile Predictor</a>
+      <button id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" class="xl:hidden flex h-10 w-10 items-center justify-center rounded-full border border-ink-100/20 text-ink-100">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden max-h-[75vh] overflow-y-auto border-t border-ink-100/10 bg-white px-6 py-3 xl:hidden">
+    <ul class="text-sm font-bold">
+      {menu.map(([label, href]) => <li><a href={u(href)} class="block py-2.5 hover:text-brand-400">{label}</a></li>)}
+    </ul>
+  </div>
+</nav>
+
+<header class="hero-bg pt-28 pb-10 px-6">
+  <div class="max-w-7xl mx-auto text-center space-y-5">
+    <nav aria-label="Breadcrumb" class="text-xs text-ink-200"><a href="https://www.edushastra.com/" class="hover:text-brand-400">Home</a> / CAT 2026 Exam Analysis</nav>
+    <h1 class="font-display text-4xl md:text-6xl font-bold leading-tight text-ink-100">CAT 2026 <span class="text-brand-500">Exam Analysis</span></h1>
+    <div class="pt-2">
+      <a href={u("/cat-percentile-predictor/")} class="btn inline-block rounded-full px-7 py-3.5 font-semibold">Check your CAT 2026 Precentile</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="px-6 pb-2">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {stats.map(([n, l]) => (
+        <div class="glass rounded-2xl p-5 text-center"><p class="font-display text-3xl font-bold text-brand-500">{n}</p><p class="text-sm text-ink-200 mt-1">{l}</p></div>
+      ))}
+    </div>
+    <nav aria-label="On this page" class="mt-6 flex flex-wrap gap-2 justify-center">
+      {chips.map(([l, h]) => <a href={h} class="glass rounded-full px-4 py-1.5 text-sm font-semibold text-ink-100 hover:text-brand-400">{l}</a>)}
+    </nav>
+  </div>
+</section>
+
+<section id="overview" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 Exam Analysis: Overview</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>CAT 2026 was conducted on 29 November 2026 in three slots: 8:30 AM to 10:30 AM, 12:30 PM to 2:30 PM and 4:30 PM to 6:30 PM. The paper followed the same structure as CAT 2025, with 68 questions in three sections of 40 minutes each: Verbal Ability and Reading Comprehension (24 questions), Data Interpretation and Logical Reasoning (22 questions) and Quantitative Aptitude (22 questions). About 25 of the 68 questions were TITA (non-MCQ).</p>
+    <p>EduShastra's faculty rate CAT 2026 as <strong class="text-ink-100">moderate overall</strong>. DILR was the toughest section in Slots 1 and 2, VARC was moderate with a new vocabulary cloze format, and Quant was easy to moderate in Slots 1 and 2 and noticeably easier than CAT 2025. Slot 3 was the most uneven slot, with a tougher DILR and Quant in places.</p>
+    <Fragment set:html={tbl(T.glance)} />
+  </div>
+</div></section>
+
+<section id="slot-wise" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 Slot-wise Exam Analysis</h2>
+  <div class="space-y-6">
+    {slots.map((s) => (
+      <article class="glass rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="font-display text-2xl font-bold text-ink-100">CAT 2026 {s.name} Analysis</h3>
+          <p class="text-sm font-semibold text-brand-400">{s.time}</p>
+        </div>
+        <p class="mt-2 text-ink-200 leading-relaxed"><strong class="text-ink-100">Verdict:</strong> {s.verdict}</p>
+        <dl class="mt-4 space-y-3 text-ink-200 leading-relaxed">
+          <div><dt class="font-display font-bold text-ink-100">VARC</dt><dd>{s.varc}</dd></div>
+          <div><dt class="font-display font-bold text-ink-100">DILR</dt><dd>{s.dilr}</dd></div>
+          <div><dt class="font-display font-bold text-ink-100">Quant</dt><dd>{s.qa}</dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+</div></section>
+
+<section id="varc" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 VARC Analysis</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>VARC kept the familiar split of four reading comprehension passages with 16 questions and eight verbal ability questions. The headline change was the introduction of vocabulary-based cloze questions, which took the place of odd-one-out questions.</p>
+    <Fragment set:html={tbl(T.varc)} />
+    <p>Passages were readable, but closely worded options made the section tricky in Slot 3. Good attempts ranged from 13 to 20 across the slots, and accuracy in inference and author-viewpoint questions decided the final score.</p>
+  </div>
+</div></section>
+
+<section id="dilr" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 DILR Analysis</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>DILR was the most demanding section of CAT 2026 in Slots 1 and 2, with 22 questions in four to five sets. Slots 1 and 2 were moderate to difficult. Slot 3 was moderate, though tougher than the first two slots for many students. The sets mixed data interpretation with arrangements, tournaments, routes and networks, and missing-value puzzles.</p>
+    <Fragment set:html={tbl(T.dilr)} />
+    <p>Only two or three sets were comfortably solvable in each slot, so good attempts stayed at 8 to 12. Spotting the approachable sets early and leaving the long ones decided who finished the section well.</p>
+  </div>
+</div></section>
+
+<section id="quant" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 Quant Analysis</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>Quant was easy to moderate in Slots 1 and 2 and was the main reason CAT 2026 felt lighter than CAT 2025. Slot 3 was moderate and the toughest of the three. Arithmetic questions were direct and Algebra used familiar approaches. About 25 of the paper's 68 questions were TITA, which carry no negative marking. Good attempts were about 12 to 18 depending on the slot, compared with 11 to 17 in CAT 2025.</p>
+    <Fragment set:html={tbl(T.quant)} />
+  </div>
+</div></section>
+
+<section id="attempts" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 Good Attempts</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>Good attempts are the number of questions a candidate could attempt with reasonable accuracy. Use them as benchmarks alongside accuracy, because a wrong MCQ costs one mark.</p>
+    <Fragment set:html={tbl(T.attempts)} />
+  </div>
+</div></section>
+
+<section id="vs-2025" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 vs CAT 2025: Difficulty and Attempts</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>Both exams had 68 questions, 204 marks, 120 minutes and the same section split. The difference lay in difficulty: CAT 2025 was moderate to difficult in every slot, while CAT 2026 came in at moderate overall.</p>
+    <Fragment set:html={tbl(T.diff25)} />
+    <p>Slot 2 saw higher good attempts after the easier Quant section, while Slot 3 attempts in Quant were broadly similar to CAT 2025.</p>
+    <Fragment set:html={tbl(T.att25)} />
+    <p>With more correct answers possible in Quant in Slots 1 and 2, holding a given percentile may need more correct answers than in CAT 2025, which is why a score near the CAT 2025 benchmark is the working target.</p>
+  </div>
+</div></section>
+
+<section id="percentile" class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">What This Means for CAT 2026 Percentile</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <p>A moderate paper with a tough DILR and an easier Quant points to cutoffs close to the CAT 2025 benchmark. These are EduShastra's expected CAT 2026 scores for the key percentiles.</p>
+    <Fragment set:html={tbl(T.pct)} />
+    <p>Section-wise marks, the CAT 2021 to 2025 comparison and the full score vs percentile table are in our <a href={u("/cat-score-vs-percentile-2026/")} class="font-semibold text-brand-400 underline">CAT score vs percentile 2026</a> guide.</p>
+    <div class="glass-gold rounded-2xl p-6 text-center">
+      <h3 class="font-display text-xl font-bold text-ink-100">Find your exact percentile</h3>
+      <p class="mt-2">Enter your slot and section marks to get your overall and sectional percentile.</p>
+      <a href={u("/cat-percentile-predictor/")} class="btn mt-4 inline-block rounded-full px-7 py-3 font-semibold">Open the CAT Percentile Predictor</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="py-10 px-6"><div class="max-w-7xl mx-auto">
+  <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">How to Use This Analysis</h2>
+  <div class="space-y-4 leading-relaxed text-ink-200">
+    <ol class="list-decimal pl-6 space-y-2">
+      <li>Match your slot to its section-wise difficulty and good attempts above.</li>
+      <li>Calculate your raw score from the response sheet: +3 for each correct answer, &minus;1 for each wrong MCQ and no negative marking for TITA.</li>
+      <li>Enter your marks in the <a href={u("/cat-percentile-predictor/")} class="font-semibold text-brand-400 underline">CAT Percentile Predictor</a> to see your expected overall and sectional percentile.</li>
+      <li>Shortlist B-schools with the <a href={u("/profile-evaluator/")} class="font-semibold text-brand-400 underline">Profile Evaluator</a>, and start WAT-PI preparation early.</li>
+    </ol>
+    <p>Scores from different slots are normalised before percentiles are calculated, so compare your performance within your own slot rather than against raw marks from another slot.</p>
+  </div>
+</div></section>
+
+<section id="faqs" class="py-14 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 text-center mb-10">CAT 2026 exam analysis FAQs</h2>
+    <div class="space-y-3">
+      {faqs.map(([q, a]) => (
+        <div class="glass rounded-2xl overflow-hidden">
+          <button class="faq-btn w-full text-left px-7 py-5 flex items-start justify-between gap-4" aria-expanded="false">
+            <span class="font-display font-bold text-ink-100 text-sm leading-relaxed">{q}</span>
+            <span class="faq-icon text-brand-400 text-lg flex-shrink-0" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-body hidden px-7 pb-6"><p class="text-ink-200 text-sm leading-relaxed">{a}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="pb-16 px-6">
+  <div class="max-w-7xl mx-auto glass-gold rounded-3xl p-8 text-center">
+    <h2 class="font-display text-2xl md:text-3xl font-bold text-ink-100">Plan your MBA admission journey</h2>
+    <p class="mt-2 text-ink-200 max-w-2xl mx-auto">Share your CAT performance, academics and work experience with EduShastra's admission experts for a realistic college shortlist.</p>
+    <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <a href={u("/profile-evaluator/")} class="btn inline-block rounded-full px-7 py-3 font-semibold">Evaluate my profile</a>
+      <a href={u("/free-cat-mocks/")} class="glass inline-block rounded-full px-7 py-3 font-semibold text-ink-100 hover:text-brand-400">Free CAT mocks</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<a href={u("/cat-percentile-predictor/")} aria-label="Open the CAT Percentile Predictor" class="btn fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-full px-5 py-3 shadow-xl max-sm:left-4 max-sm:right-4 max-sm:justify-center">
+  <span aria-hidden="true" class="text-xl">🎯</span>
+  <span class="text-sm font-bold leading-tight">CAT Percentile Predictor<span class="block text-xs font-normal opacity-90">Check your 2026 percentile free</span></span>
+</a>
+
+<footer class="border-t border-ink-100/10 bg-ink-900 pt-16 pb-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <div class="md:col-span-1 space-y-4">
+        <p class="font-display text-2xl font-bold text-ink-100">Edu<span class="text-brand-500">Shastra</span></p>
+        <p class="text-ink-100 text-sm leading-relaxed">Affordable Quality Education for All. For People, Not Profits. Since 2016.</p><br>
+        <p class="font-display text-2xl font-bold text-ink-100 text-sm">Connect With Edu<span class="text-brand-500 text-sm">Shastra</span>:</p>
+        <a href="https://www.facebook.com/EduShastra.Philanthropy/" class="text-brand-400 text-sm hover:text-brand-400 transition-colors">ⓕ Facebook</a><br/>
+        <a href="https://www.instagram.com/edushastra/" class="text-brand-400 text-sm hover:text-brand-400 transition-colors"> 📸 Instagram</a><br/>
+        <a href="https://www.linkedin.com/company/edushastra" class="text-brand-400 text-sm hover:text-brand-400 transition-colors">🇮🇳Linkedin</a><br/>
+        <a href="https://www.youtube.com/channel/UCjLd8GlyCosf2jD49kdUGhA" class="text-brand-400 text-sm hover:text-brand-400 transition-colors">▶️Youtube</a>
+      </div>
+      <div class="space-y-4">
+        <p class="font-semibold text-ink-100 text-sm">Courses</p>
+        <ul class="space-y-2 text-brand-400 text-sm">
+          <li><a href="https://www.edushastra.com/cat-coaching/" class="hover:text-brand-400 transition-colors">CAT Preparation</a></li>
+          <li><a href="https://www.edushastra.com/gmat-prep/" class="hover:text-brand-400 transition-colors">GMAT Preparation</a></li>
+          <li><a href="https://www.edushastra.com/gmat-cat-coaching/" class="hover:text-brand-400 transition-colors">GMCAT Preparation</a></li>
+          <li><a href="https://www.edushastra.com/common-universities-entrance-test/" class="hover:text-brand-400 transition-colors">CUET Preparation</a></li>
+        </ul>
+      </div>
+      <div class="space-y-4">
+        <p class="font-semibold text-ink-100 text-sm">Links</p>
+        <ul class="space-y-2 text-brand-400 text-sm">
+          <li><a href="https://www.edushastra.com/courses" class="hover:text-brand-400 transition-colors">Courses</a></li>
+          <li><a href="https://www.edushastra.com/why-us" class="hover:text-brand-400 transition-colors">Why Us</a></li>
+          <li><a href="https://www.edushastra.com/faqs/" class="hover:text-brand-400 transition-colors">FAQs</a></li>
+          <li><a href="https://www.edushastra.com/blog/" class="hover:text-brand-400 transition-colors">Blog</a></li>
+        </ul>
+      </div>
+      <div class="space-y-4">
+        <p class="font-semibold text-ink-100 text-sm">Contact</p>
+        <ul class="space-y-2 text-brand-400 text-sm">
+          <li><a href="tel:01147082205" class="hover:text-brand-400 transition-colors">011-47082205</a></li>
+          <li><a href="mailto:contact@edushastra.com" class="hover:text-brand-400 transition-colors">contact@edushastra.com</a></li>
+          <li><a href="https://www.edushastra.com/contact-us/" class="hover:text-brand-400 transition-colors">View All Offices</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-ink-100/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-ink-400 text-xs">
+      <p>© 2026 EduShastra Education Solutions Pvt. Ltd. All rights reserved.</p>
+      <div class="flex gap-4">
+        <a href="https://www.edushastra.com/terms-conditions-and-policies" class="hover:text-brand-400 transition-colors">Terms &amp; Conditions</a>
+        <a href="https://www.edushastra.com/privacy-policy" class="hover:text-brand-400 transition-colors">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (() => {
+    const mb = document.getElementById('menu-btn'), mm = document.getElementById('mobile-menu');
+    if (mb && mm) mb.addEventListener('click', () => { const o = mm.classList.toggle('hidden') === false; mb.setAttribute('aria-expanded', String(o)); });
+  })();
+  document.querySelectorAll('.faq-btn').forEach(btn => btn.addEventListener('click', () => {
+    const body = btn.nextElementSibling, open = !body.classList.contains('hidden');
+    document.querySelectorAll('.faq-body').forEach(b => b.classList.add('hidden'));
+    document.querySelectorAll('.faq-btn').forEach(b => { b.setAttribute('aria-expanded','false'); b.querySelector('.faq-icon').textContent = '+'; });
+    if (!open) { body.classList.remove('hidden'); btn.setAttribute('aria-expanded','true'); btn.querySelector('.faq-icon').textContent = '\u2212'; }
+  }));
+</script>
+</body>
+</html>
