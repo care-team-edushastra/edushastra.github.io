@@ -36,7 +36,6 @@ const faqs = [
   ["What is the CAT Score Calculator 2026?", "It is a free EduShastra tool that works out your CAT 2026 marks from your response sheet and estimates your overall and sectional percentile. You upload the response sheet file or paste its link, check the marks we find and log in to see your percentile."],
   ["Is my response sheet stored?", "No. An uploaded file is read inside your browser and is not sent to us. If you paste a link, our server fetches the page only to read it and does not keep it. We save your marks and percentile after you log in, not the sheet, your name or your roll number."],
   ["How are the marks calculated?", "A correct answer gives +3. A wrong MCQ gives -1. A wrong or unattempted TITA question gives 0, because TITA has no negative marking. Unattempted questions give 0."],
-  ["Which answer key do you use?", "The marks come from the CAT 2026 answer key. If the key changes after challenges, the marks here will be updated."],
   ["Can I calculate my CAT 2026 score without the response sheet?", "Yes. Count your correct answers, wrong MCQs and correct TITA questions in each section, then apply +3 per correct answer and -1 per wrong MCQ. You can also enter your marks directly in the CAT percentile predictor."],
   ["Does TITA have negative marking in CAT 2026?", "No. TITA (type in the answer) questions carry no negative marking. Only wrong MCQs lose 1 mark."],
   ["What is the maximum score in CAT 2026?", "The maximum is 204 marks for 68 questions: 72 in VARC (24 questions), 66 in LRDI (22 questions) and 66 in Quant (22 questions)."],
@@ -44,7 +43,6 @@ const faqs = [
   ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The calculator shows your raw marks and an estimated percentile, and the official scaled score is shown on your scorecard."],
   ["The calculator could not read my file. What should I do?", "Upload the original PDF, or save the response sheet again as a complete HTML page and upload that. A screenshot or a scanned copy cannot be read. If nothing works, enter your marks manually in the CAT percentile predictor."],
   ["Why do I need to log in?", "A free Google login shows your percentile and saves your marks so you can come back to them."],
-  ["How accurate is the percentile?", "It is an estimate from CAT 2025 score trends. Slot scaling is not modelled, so treat it as a range of a few percentile points either way."],
   ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, upload the PDF if you have one, or copy your response sheet link and use the Paste link tab instead."],
   ["When will CAT 2026 results be declared?", "Results are expected in the first week of January 2027, as per the information bulletin. Scorecards are available on iimcat.ac.in."],
 ];
@@ -279,8 +277,7 @@ const ld = [
 <section id="marking-scheme" class="py-10 px-6"><div class="max-w-5xl mx-auto">
   <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">CAT 2026 Marking Scheme and Marks Distribution</h2>
   <div class="space-y-4 leading-relaxed text-ink-200">
-    <p>CAT 2026 has 68 questions carrying 204 marks, to be attempted in 120 minutes with a separate 40 minutes for each section. About 25 of the questions are TITA (type in the answer), and the rest are MCQs. Every correct answer earns 3 marks.</p>
-    <Fragment set:html={tbl(T.marking)} />
+<p>CAT 2026 has 68 questions carrying 204 marks, to be attempted in 120 minutes with a separate 40 minutes for each section. Every correct answer earns 3 marks.</p>    <Fragment set:html={tbl(T.marking)} />
     <p>Wrong MCQs lose 1 mark, so guessing without any elimination can cost you. TITA questions have no negative marking, so a reasonable attempt there never hurts.</p>
     <Fragment set:html={tbl(T.dist)} />
   </div>
