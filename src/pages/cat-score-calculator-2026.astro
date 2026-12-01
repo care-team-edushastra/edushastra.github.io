@@ -11,7 +11,7 @@ const sections = [
   { key: "qa", name: "Quant (QA)", max: 66 },
 ];
 const steps = [
-  ["Download your response sheet", "Save the response sheet from the CAT candidate login as an HTML file, or copy its link."],
+  ["Download your response sheet", "Save the response sheet from the CAT candidate login as an HTML or PDF file, or copy its link."],
   ["Upload the file or paste the link", "We read your answers, match them with the answer key and add up the marks section by section."],
   ["Check the marks", "Review the marks we found. You can correct any section before you continue."],
   ["See your percentile", "Log in with Google to see your overall and sectional percentile."],
@@ -24,7 +24,7 @@ const features = [
 const downloadSteps = [
   ["Open the CAT candidate login", "Go to iimcat.ac.in and log in with your CAT 2026 user ID and password."],
   ["Open your response sheet", "Select the option to view your response sheet once IIM Indore releases it. It lists every question you saw, the option you chose and your answer."],
-  ["Save it as an HTML file", "Use your browser's Save Page As option and choose the complete web page (HTML). Do not save it as a screenshot or PDF."],
+  ["Save the file", "If you get a PDF, keep it as it is. If you get a web page, use your browser's Save Page As option and choose the complete web page (HTML). Do not use a screenshot."],
   ["Upload it here", "Choose the file on this page, or copy the sheet link and use the Paste link tab."],
 ];
 const nextSteps = [
@@ -42,10 +42,10 @@ const faqs = [
   ["What is the maximum score in CAT 2026?", "The maximum is 204 marks for 68 questions: 72 in VARC (24 questions), 66 in LRDI (22 questions) and 66 in Quant (22 questions)."],
   ["What is a good score in CAT 2026?", "It depends on the percentile you need. Our expected scores are about 85+ for 99 percentile, 62+ for 95 percentile and 51+ for 90 percentile. Many B-schools also set sectional cutoffs and weigh your profile, so check each college's criteria."],
   ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The calculator shows your raw marks and an estimated percentile, and the official scaled score is shown on your scorecard."],
-  ["The calculator could not read my file. What should I do?", "Save the response sheet again as a complete HTML page and upload it. If that does not work, enter your marks manually in the CAT percentile predictor."],
+  ["The calculator could not read my file. What should I do?", "Upload the original PDF, or save the response sheet again as a complete HTML page and upload that. A screenshot or a scanned copy cannot be read. If nothing works, enter your marks manually in the CAT percentile predictor."],
   ["Why do I need to log in?", "A free Google login shows your percentile and saves your marks so you can come back to them."],
   ["How accurate is the percentile?", "It is an estimate from CAT 2025 score trends. Slot scaling is not modelled, so treat it as a range of a few percentile points either way."],
-  ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, copy your response sheet link and use the Paste link tab instead."],
+  ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, upload the PDF if you have one, or copy your response sheet link and use the Paste link tab instead."],
   ["When will CAT 2026 results be declared?", "Results are expected in the first week of January 2027, as per the information bulletin. Scorecards are available on iimcat.ac.in."],
 ];
 const tbl = (t) => `<div class="glass rounded-2xl overflow-hidden my-5"><div class="overflow-x-auto"><table class="w-full text-sm min-w-[420px]"><thead><tr class="border-b border-ink-100/15">${t.head.map((h) => `<th scope="col" class="text-left px-5 py-3 font-display text-ink-100">${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr class="border-b border-ink-100/10 last:border-0 odd:bg-ink-100/[0.03]">${r.map((c, i) => (i ? `<td class="px-5 py-3 text-ink-200">${c}</td>` : `<th scope="row" class="text-left px-5 py-3 font-display text-brand-400">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
@@ -206,9 +206,9 @@ const ld = [
       <div id="panel-file" role="tabpanel" aria-labelledby="tab-file" class="mt-5">
         <label id="drop" for="file" class="drop flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink-100/25 px-6 py-10 text-center">
           <span class="font-display text-lg font-bold text-ink-100">Choose your response sheet</span>
-          <span class="mt-1 text-sm text-ink-200">or drop the saved HTML file here</span>
+          <span class="mt-1 text-sm text-ink-200">or drop the saved HTML or PDF file here</span>
           <span id="file-name" class="mt-3 text-sm font-semibold text-brand-400"></span>
-          <input id="file" type="file" accept=".html,.htm,text/html" class="sr-only" />
+          <input id="file" type="file" accept=".html,.htm,.pdf,text/html,application/pdf" class="sr-only" />
         </label>
       </div>
 
@@ -513,7 +513,61 @@ const ld = [
       const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
       const qt = g(/Question Type\s*:\s*(\w+)/i)
       const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
-      qs.push({ section, qid, type, chosenNo, chosenId, given, right: g(/Right Answer\s*:\s*(\S+)/i) })
+      qs.push({ section, qid, type, chosenNo, chosenId, given, right: g(/(?:Right|Correct) Answer\s*:\s*(\S+)/i) })
+    })
+    return { slot, qs }
+  }
+
+  // ---- PDF reading (runs in the browser, library loaded only when a PDF is chosen) ----
+  async function pdfToText(buf) {
+    const pdfjs = await import('pdfjs-dist')
+    const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
+    pdfjs.GlobalWorkerOptions.workerSrc = worker
+    const pdf = await pdfjs.getDocument({ data: buf }).promise
+    let text = ''
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const content = await (await pdf.getPage(p)).getTextContent()
+      content.items.forEach((it) => { if ('str' in it) text += it.str + (it.hasEOL ? '\n' : ' ') })
+      text += '\n'
+    }
+    return text
+  }
+
+  function readQuestion(x, section) {
+    const g = (re) => (x.match(re) || [])[1]
+    const qid = g(/Question ID\s*:\s*(\d+)/i)
+    if (!qid) return null
+    const chosenNo = g(/Chosen Option\s*:\s*(\d)/i) || ''
+    const chosenId = chosenNo ? g(new RegExp('Option ' + chosenNo + ' ID\\s*:\\s*(\\d+)', 'i')) || '' : ''
+    const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
+    const qt = g(/Question Type\s*:\s*(\w+)/i)
+    const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
+    return { section, qid, type, chosenNo, chosenId, given, right: g(/(?:Right|Correct) Answer\s*:\s*(\S+)/i) }
+  }
+
+  function parsePdfText(text) {
+    const all = clean(text)
+    let slot = ''
+    const t = all.match(/Test Time\s*:?\s*(\d{1,2})\s*:\s*\d{2}\s*([AP]M)/i)
+    if (t) {
+      const h = (Number(t[1]) % 12) + (t[2].toUpperCase() === 'PM' ? 12 : 0)
+      slot = h < 11 ? '1' : h < 15 ? '2' : '3'
+    } else {
+      const s = all.match(/Slot\s*:?\s*([123])\b/i)
+      if (s) slot = s[1]
+    }
+    const heads = [...all.matchAll(/Section\s*:?\s*(Verbal|Data Interpretation|Logical|Quantitative|VARC|DILR|LRDI|QA)\b/gi)]
+      .map((m) => ({ at: m.index, sec: sectionOf(m[1]) }))
+    // Each question starts at "Q.1", "Q.2" ... and carries its own Question ID block.
+    const parts = all.split(/(?=\bQ\.\s?\d{1,2}\b)/).filter((p) => /Question ID/i.test(p))
+    const qs = []
+    let pos = 0
+    parts.forEach((p) => {
+      const at = all.indexOf(p, pos); pos = at + 1
+      let sec = null
+      heads.forEach((h) => { if (h.at <= at) sec = h.sec })
+      const q = readQuestion(p, sec)
+      if (q) qs.push(q)
     })
     return { slot, qs }
   }
@@ -537,14 +591,22 @@ const ld = [
     return { out, matched }
   }
 
-async function handleSheet(html) {
+  async function handleSheet(input, isPdf) {
     const err = $('read-error')
     err.textContent = ''
-    const { slot, qs } = parseSheet(html)
-    if (!qs.length) { err.textContent = 'We could not read this file. Save the response sheet as a complete HTML page and try again, or enter your marks in the percentile predictor.'; return }
+    let parsed
+    if (isPdf) {
+      const text = await pdfToText(input)
+      if (clean(text).length < 100) { err.textContent = 'This PDF has no readable text (it may be a scan or screenshot). Enter your marks in the percentile predictor instead.'; return }
+      parsed = parsePdfText(text)
+    } else {
+      parsed = parseSheet(input)
+    }
+    const { slot, qs } = parsed
+    if (!qs.length) { err.textContent = 'We could not read this file. Upload the original PDF or a complete HTML page of the response sheet and try again, or enter your marks in the percentile predictor.'; return }
     const { out, matched } = addMarks(qs)
     if (!matched) { err.textContent = 'The answer key for these questions is not available yet. Please check again later, or enter your marks in the percentile predictor.'; return }
-      const { data: sess } = await supabase.auth.getSession()
+    const { data: sess } = await supabase.auth.getSession()
     if (!sess.session) {
       try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa) })) } catch (x) {}
       $('gate').classList.remove('hidden')
@@ -564,8 +626,10 @@ async function handleSheet(html) {
   async function readFile(file) {
     if (!file) return
     $('file-name').textContent = file.name
-    if (file.size > 5_000_000) { $('read-error').textContent = 'This file is too large. Please upload the response sheet HTML file.'; return }
-       try { await handleSheet(await file.text()) } catch (x) { $('read-error').textContent = 'We could not open this file. Please try again.' }
+    const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
+    if (file.size > (isPdf ? 15_000_000 : 5_000_000)) { $('read-error').textContent = 'This file is too large. Please upload the response sheet file.'; return }
+    try { await handleSheet(isPdf ? await file.arrayBuffer() : await file.text(), isPdf) }
+    catch (x) { $('read-error').textContent = 'We could not open this file. Please try again.' }
   }
   $('file').addEventListener('change', (e) => readFile(e.target.files[0]))
   const drop = $('drop')
@@ -585,9 +649,10 @@ async function handleSheet(html) {
     try {
       const r = await fetch(SHEET_API + '?u=' + encodeURIComponent(url))
       if (!r.ok) throw new Error(String(r.status))
-      await handleSheet(await r.text())
+      if (/pdf/i.test(r.headers.get('content-type') || '')) await handleSheet(await r.arrayBuffer(), true)
+      else await handleSheet(await r.text(), false)
     } catch (x) {
-      err.textContent = 'We could not open this link. Save the response sheet as an HTML file and upload it instead.'
+      err.textContent = 'We could not open this link. Save the response sheet as a file and upload it instead.'
     }
     btn.disabled = false; btn.textContent = 'Read my response sheet'
   })
