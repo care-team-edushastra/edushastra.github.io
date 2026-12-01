@@ -93,7 +93,7 @@ const faqs = [
 const faqLd = { "@context":"https://schema.org","@type":"FAQPage","mainEntity": faqs.map(([q,a]) => ({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}})) };
 const crumbLd = { "@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
   {"@type":"ListItem","position":1,"name":"Home","item":U},
-  {"@type":"ListItem","position":2,"name":"CAT Coaching","item":`${U}/cat-2026/`},
+  {"@type":"ListItem","position":2,"name":"CAT Coaching","item":`${U}/cat-coaching/`},
   {"@type":"ListItem","position":3,"name":"CAT Coaching in Kolkata","item":PAGE}] };
 const orgLd = { "@context":"https://schema.org","@type":"EducationalOrganization","name":"EduShastra - CAT 2027 Coaching Kolkata","url":PAGE,
   "logo":"https://www.edushastra.com/wp-content/uploads/2024/09/eduShastra-logo_only-100x100.png",
@@ -639,7 +639,7 @@ const orgLd = { "@context":"https://schema.org","@type":"EducationalOrganization
       <div class="space-y-4">
         <p class="font-semibold text-white text-sm">Courses</p>
         <ul class="space-y-2 text-ink-400 text-sm">
-          <li><a href="https://www.edushastra.com/cat-2026/" class="hover:text-brand-400 transition-colors">CAT Preparation</a></li>
+          <li><a href="https://www.edushastra.com/cat-coaching/" class="hover:text-brand-400 transition-colors">CAT Preparation</a></li>
           <li><a href="https://www.edushastra.com/gmat-prep/" class="hover:text-brand-400 transition-colors">GMAT Preparation</a></li>
           <li><a href="https://www.edushastra.com/gmat-cat-coaching/" class="hover:text-brand-400 transition-colors">GMCAT Preparation</a></li>
           <li><a href="https://www.edushastra.com/common-universities-entrance-test/" class="hover:text-brand-400 transition-colors">CUET Preparation</a></li>
