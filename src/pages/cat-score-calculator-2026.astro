@@ -472,11 +472,12 @@ const ld = [
     $('panel-url').classList.toggle('hidden', file)
     $('read-error').textContent = ''
   }
-$('tab-file').addEventListener('click', () => {
-  showTab('file')
-  $('file').click()   // opens the file chooser
-})
-$('tab-url').addEventListener('click', () => showTab('url'))'))
+  $('tab-file').addEventListener('click', () => {
+    const wasHidden = $('panel-file').classList.contains('hidden')
+    showTab('file')
+    if (wasHidden) $('file').click()
+  })
+  $('tab-url').addEventListener('click', () => showTab('url'))
 
   // ---- response sheet parsing ----
   const clean = (s) => (s || '').replace(/\s+/g, ' ').trim()
