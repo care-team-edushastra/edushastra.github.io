@@ -421,6 +421,7 @@ const ld = [
 
   const $ = (id) => document.getElementById(id)
   const review = $('review')
+let sheetUrl = ''
   const KEYS = ['varc', 'lrdi', 'qa']
   const NAMES = { varc: 'VARC', lrdi: 'LRDI', qa: 'Quant' }
   const STORE = 'catSheetMarks'
@@ -607,7 +608,7 @@ const ld = [
     if (!matched) { err.textContent = 'The answer key for these questions is not available yet. Please check again later, or enter your marks in the percentile predictor.'; return }
     const { data: sess } = await supabase.auth.getSession()
     if (!sess.session) {
-      try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa) })) } catch (x) {}
+      try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa), sheetUrl })) } catch (x) {}
       $('gate').classList.remove('hidden')
       $('gate').scrollIntoView({ behavior: 'smooth' })
       return
@@ -623,7 +624,8 @@ const ld = [
 
   // ---- file upload and drag and drop ----
   async function readFile(file) {
-    if (!file) return
+        if (!file) return
+    sheetUrl = ''
     $('file-name').textContent = file.name
     const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
     if (file.size > (isPdf ? 15_000_000 : 5_000_000)) { $('read-error').textContent = 'This file is too large. Please upload the response sheet file.'; return }
@@ -646,6 +648,7 @@ $('file').addEventListener('change', (e) => {
     const err = $('read-error')
     err.textContent = ''
     if (!/^https:\/\//i.test(url)) { err.textContent = 'Paste the full response sheet link, starting with https://'; return }
+    sheetUrl = url
     const btn = $('url-go')
     btn.disabled = true; btn.textContent = 'Reading...'
     try {
@@ -680,19 +683,19 @@ $('file').addEventListener('change', (e) => {
   }
 
   // Saved as a lead. A failure must never block the result.
-  async function save(d, total, pcts) {
+    async function save(d, total, pcts) {
     try {
-      const { error } = await supabase.from('predictor_submissions').upsert({
-        source: 'calculator',
+      const { error } = await supabase.from('calculator_submissions').upsert({
         slot: Number(d.slot),
         varc_marks: Number(d.varc), lrdi_marks: Number(d.lrdi), qa_marks: Number(d.qa),
         total_score: total,
         overall_percentile: pcts.overall, varc_percentile: pcts.varc,
         lrdi_percentile: pcts.lrdi, qa_percentile: pcts.qa,
+        sheet_url: sheetUrl || null,
         updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,source' })
-      if (error) console.error('predictor save failed', error.message)
-    } catch (x) { console.error('predictor save failed', x) }
+      }, { onConflict: 'user_id' })
+      if (error) console.error('calculator save failed', error.message)
+    } catch (x) { console.error('calculator save failed', x) }
   }
 
   async function run(d) {
@@ -731,7 +734,7 @@ $('file').addEventListener('change', (e) => {
     const err = validate(d)
     $('error').textContent = err
     if (err) return
-    try { localStorage.setItem(STORE, JSON.stringify(d)) } catch (x) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ ...d, sheetUrl })) } catch (x) {}
     run(d)
   })
 
@@ -751,6 +754,7 @@ $('file').addEventListener('change', (e) => {
     const { data } = await supabase.auth.getSession()
     if (!data.session) return
     try { localStorage.removeItem(PENDING) } catch (x) {}
+    sheetUrl = saved.sheetUrl || ''
     Object.entries(saved).forEach(([k, v]) => { if (review.elements[k]) review.elements[k].value = v })
     review.classList.remove('hidden')
     if (!validate(saved)) run(saved)
