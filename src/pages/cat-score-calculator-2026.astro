@@ -12,12 +12,12 @@ const sections = [
 ];
 const steps = [
   ["Download your response sheet", "Save the response sheet from the CAT candidate login as an HTML or PDF file, or copy its link."],
-  ["Upload the file or paste the link", "We read your answers, match them with the answer key and add up the marks section by section."],
+  ["Upload the file or paste the link", "We read your answers, match them with the correct answers and add up the marks section by section."],
   ["Check the marks", "Review the marks we found. You can correct any section before you continue."],
   ["See your percentile", "Log in with Google to see your overall and sectional percentile."],
 ];
 const features = [
-  ["Section-wise marks", "Your VARC, LRDI and Quant marks are worked out from the response sheet and the CAT 2026 answer key, using the official +3 / -1 scheme."],
+  ["Section-wise marks", "Your VARC, LRDI and Quant marks are worked out from the response sheet, using the official +3 / -1 scheme."],
   ["Overall and sectional percentile", "See an estimated overall percentile and a percentile for each section, so you know where you stand and what to fix."],
   ["Private by design", "An uploaded file is read inside your browser. We do not store the sheet, your name or your roll number."],
 ];
@@ -192,7 +192,6 @@ const ld = [
 <main>
 <section id="calculator" class="py-8 px-6">
   <div class="max-w-3xl mx-auto">
-    <p id="no-key" class="glass-gold mb-5 hidden rounded-2xl px-5 py-4 text-sm text-ink-100"> <a class="font-bold underline" href="/cat-percentile-predictor/">Check your percentile using sectional scores.</a>.</p>
     <div class="glass rounded-3xl p-6 sm:p-8">
       <div role="tablist" aria-label="How to add your response sheet" class="flex gap-2">
         <button id="tab-file" role="tab" aria-selected="true" aria-controls="panel-file" type="button" class="tab rounded-full border border-ink-100/20 px-5 py-2 text-sm font-bold">Upload file</button>
@@ -244,7 +243,7 @@ const ld = [
 
     <section id="gate" class="glass-gold mt-6 hidden rounded-3xl p-6 text-center">
       <h2 class="font-display text-2xl font-bold text-ink-100">Log in to see your marks and percentile</h2>
-<p class="mt-2 text-ink-200">It takes one tap with Google. After login you come back here and your marks and percentile are shown.</p>
+      <p class="mt-2 text-ink-200">It takes one tap with Google. After login you come back here and your marks and percentile are shown.</p>
       <button id="google" type="button" class="btn mt-4 rounded-full px-7 py-3 font-semibold">Continue with Google</button>
       <p id="gate-error" role="alert" class="mt-3 text-sm text-red-700"></p>
     </section>
@@ -262,7 +261,7 @@ const ld = [
 <section id="overview" class="py-10 px-6"><div class="max-w-5xl mx-auto">
   <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">What the CAT Score Calculator 2026 Does</h2>
   <div class="space-y-4 leading-relaxed text-ink-200">
-    <p>Once the CAT 2026 response sheet is out, most candidates want one thing: their score. This CAT score calculator 2026 reads your response sheet, matches each answer with the answer key and adds up your marks in VARC, LRDI and Quant. You can then correct any section and see your estimated percentile.</p>
+    <p>Once the CAT 2026 response sheet is out, most candidates want one thing: their score. This CAT score calculator 2026 reads your response sheet, checks each answer against the correct answer and adds up your marks in VARC, LRDI and Quant. You can then correct any section and see your estimated percentile.</p>
   </div>
   <div class="mt-6 grid gap-4 md:grid-cols-3">
     {features.map(([k, v]) => (
@@ -417,19 +416,19 @@ const ld = [
 <script>
   import { supabase } from '../lib/supabase'
   import { estimate } from '../data/catPercentile.js'
+  // Optional fallback only (used for PDFs, where option colours are lost).
+  // HTML response sheets carry the correct answers themselves.
   import answerKey from '../data/catKey2026.json'
 
   const $ = (id) => document.getElementById(id)
   const review = $('review')
-let sheetUrl = ''
+  let sheetUrl = ''
   const KEYS = ['varc', 'lrdi', 'qa']
   const NAMES = { varc: 'VARC', lrdi: 'LRDI', qa: 'Quant' }
   const STORE = 'catSheetMarks'
   const PENDING = 'catSheetPending'
   const SHEET_API = '/api/sheet' // Cloudflare Worker, proxied by Apache
   const back = () => window.location.origin + window.location.pathname
-  const keyReady = Object.keys(answerKey).length > 0
-  if (!keyReady) $('no-key').classList.remove('hidden')
 
   // ---- account icon ----
   function renderAccount(session) {
@@ -488,32 +487,54 @@ let sheetUrl = ''
     return null
   }
 
-  function parseSheet(html) {
-    const doc = new DOMParser().parseFromString(html, 'text/html')
-    const all = clean(doc.body ? doc.body.textContent : '')
+  // Reads one question block from its text. Used for both HTML and PDF.
+  function readQuestion(x, section) {
+    const g = (re) => (x.match(re) || [])[1]
+    const qid = g(/Question ID\s*:\s*(\d+)/i)
+    if (!qid) return null
+    const chosenNo = g(/Chosen Option\s*:\s*(\d)/i) || ''
+    const chosenId = chosenNo ? g(new RegExp('Option ' + chosenNo + ' ID\\s*:\\s*(\\d+)', 'i')) || '' : ''
+    const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
+    const qt = g(/Question Type\s*:\s*(\w+)/i)
+    const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
+    // Works for TITA ("Possible Answer: 3142") and for sheets that print the answer as text.
+    const right = g(/(?:Right|Correct|Possible)\s*Answer\s*:\s*([^\s]+)/i)
+    return { section, qid, type, chosenNo, chosenId, given, right }
+  }
 
-    // Slot from the test start time: morning = 1, afternoon = 2, evening = 3.
-    let slot = ''
+  function slotFromText(all) {
+    // "Test Time : 4:30 PM - 6:30 PM" -> morning 1, afternoon 2, evening 3.
     const t = all.match(/Test Time\s*:?\s*(\d{1,2})\s*:\s*\d{2}\s*([AP]M)/i)
     if (t) {
       const h = (Number(t[1]) % 12) + (t[2].toUpperCase() === 'PM' ? 12 : 0)
-      slot = h < 11 ? '1' : h < 15 ? '2' : '3'
+      return h < 11 ? '1' : h < 15 ? '2' : '3'
     }
+    const s = all.match(/Slot\s*:?\s*([123])\b/i)
+    return s ? s[1] : ''
+  }
+
+  function parseSheet(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const all = clean(doc.body ? doc.body.textContent : '')
+    const slot = slotFromText(all)
 
     let section = null
     const qs = []
     doc.querySelectorAll('.section-lbl, .question-pnl').forEach((el) => {
       if (el.classList.contains('section-lbl')) { section = sectionOf(clean(el.textContent)) || section; return }
-      const x = clean(el.textContent)
-      const g = (re) => (x.match(re) || [])[1]
-      const qid = g(/Question ID\s*:\s*(\d+)/i)
-      if (!qid) return
-      const chosenNo = g(/Chosen Option\s*:\s*(\d)/i) || ''
-      const chosenId = chosenNo ? g(new RegExp('Option ' + chosenNo + ' ID\\s*:\\s*(\\d+)', 'i')) || '' : ''
-      const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
-      const qt = g(/Question Type\s*:\s*(\w+)/i)
-      const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
-      qs.push({ section, qid, type, chosenNo, chosenId, given, right: g(/(?:Right|Correct) Answer\s*:\s*(\S+)/i) })
+      const q = readQuestion(clean(el.textContent), section)
+      if (!q) return
+      // The correct answer is marked by the rightAns cell:
+      //   MCQ:  <td class="rightAns">3. option text</td>
+      //   TITA: <td class="rightAns">Possible Answer: 3142</td>
+      const ok = el.querySelector('td.rightAns')
+      if (ok) {
+        const t = clean(ok.textContent)
+        const p = t.match(/Possible Answer\s*:\s*(.+)$/i)
+        const r = p ? p[1].trim() : (t.match(/^(\d)\s*\./) || [])[1]
+        if (r) q.right = r
+      }
+      qs.push(q)
     })
     return { slot, qs }
   }
@@ -533,29 +554,9 @@ let sheetUrl = ''
     return text
   }
 
-  function readQuestion(x, section) {
-    const g = (re) => (x.match(re) || [])[1]
-    const qid = g(/Question ID\s*:\s*(\d+)/i)
-    if (!qid) return null
-    const chosenNo = g(/Chosen Option\s*:\s*(\d)/i) || ''
-    const chosenId = chosenNo ? g(new RegExp('Option ' + chosenNo + ' ID\\s*:\\s*(\\d+)', 'i')) || '' : ''
-    const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
-    const qt = g(/Question Type\s*:\s*(\w+)/i)
-    const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
-    return { section, qid, type, chosenNo, chosenId, given, right: g(/(?:Right|Correct) Answer\s*:\s*(\S+)/i) }
-  }
-
   function parsePdfText(text) {
     const all = clean(text)
-    let slot = ''
-    const t = all.match(/Test Time\s*:?\s*(\d{1,2})\s*:\s*\d{2}\s*([AP]M)/i)
-    if (t) {
-      const h = (Number(t[1]) % 12) + (t[2].toUpperCase() === 'PM' ? 12 : 0)
-      slot = h < 11 ? '1' : h < 15 ? '2' : '3'
-    } else {
-      const s = all.match(/Slot\s*:?\s*([123])\b/i)
-      if (s) slot = s[1]
-    }
+    const slot = slotFromText(all)
     const heads = [...all.matchAll(/Section\s*:?\s*(Verbal|Data Interpretation|Logical|Quantitative|VARC|DILR|LRDI|QA)\b/gi)]
       .map((m) => ({ at: m.index, sec: sectionOf(m[1]) }))
     // Each question starts at "Q.1", "Q.2" ... and carries its own Question ID block.
@@ -573,13 +574,16 @@ let sheetUrl = ''
   }
 
   // +3 correct, -1 wrong MCQ, 0 for wrong or unattempted TITA, 0 for unattempted.
+  // The sheet's own correct answer wins; the key file is only a fallback.
   function addMarks(qs) {
     const out = { varc: 0, lrdi: 0, qa: 0 }
     let matched = 0
     qs.forEach((q, i) => {
       const sec = q.section || (i < 24 ? 'varc' : i < 46 ? 'lrdi' : 'qa')
       const k = answerKey[q.qid]
-      const ans = k != null ? String(k.a != null ? k.a : k) : q.right
+      const ans = q.right != null && q.right !== ''
+        ? String(q.right)
+        : (k != null ? String(k.a != null ? k.a : k) : undefined)
       if (ans == null || ans === '') return
       matched++
       if (q.type === 'tita') {
@@ -605,7 +609,7 @@ let sheetUrl = ''
     const { slot, qs } = parsed
     if (!qs.length) { err.textContent = 'We could not read this file. Upload the original PDF or a complete HTML page of the response sheet and try again, or enter your marks in the percentile predictor.'; return }
     const { out, matched } = addMarks(qs)
-    if (!matched) { err.textContent = 'The answer key for these questions is not available yet. Please check again later, or enter your marks in the percentile predictor.'; return }
+    if (!matched) { err.textContent = 'We could not find the correct answers in this file. Save the response sheet as a complete HTML page and upload that, or enter your marks in the percentile predictor.'; return }
     const { data: sess } = await supabase.auth.getSession()
     if (!sess.session) {
       try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa), sheetUrl })) } catch (x) {}
@@ -615,7 +619,7 @@ let sheetUrl = ''
     }
     review.elements.slot.value = slot
     KEYS.forEach((k) => { review.elements[k].value = String(out[k]) })
-    $('read-note').textContent = 'We read ' + qs.length + ' questions and matched ' + matched + ' with the answer key.' +
+    $('read-note').textContent = 'We read ' + qs.length + ' questions and matched ' + matched + ' with the correct answers.' +
       (matched < qs.length ? ' The rest are counted as 0. Correct the marks below if needed.' : ' Correct the marks below if needed.')
     $('error').textContent = ''
     review.classList.remove('hidden')
@@ -624,7 +628,7 @@ let sheetUrl = ''
 
   // ---- file upload and drag and drop ----
   async function readFile(file) {
-        if (!file) return
+    if (!file) return
     sheetUrl = ''
     $('file-name').textContent = file.name
     const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
@@ -632,10 +636,10 @@ let sheetUrl = ''
     try { await handleSheet(isPdf ? await file.arrayBuffer() : await file.text(), isPdf) }
     catch (x) { $('read-error').textContent = 'We could not open this file. Please try again.' }
   }
-$('file').addEventListener('change', (e) => {
-  readFile(e.target.files[0])
-  e.target.value = ''
-})
+  $('file').addEventListener('change', (e) => {
+    readFile(e.target.files[0])
+    e.target.value = ''
+  })
   const drop = $('drop')
   ;['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over') }))
   ;['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over') }))
@@ -683,7 +687,7 @@ $('file').addEventListener('change', (e) => {
   }
 
   // Saved as a lead. A failure must never block the result.
-    async function save(d, total, pcts) {
+  async function save(d, total, pcts) {
     try {
       const { error } = await supabase.from('calculator_submissions').upsert({
         slot: Number(d.slot),
