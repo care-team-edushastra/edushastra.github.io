@@ -11,7 +11,7 @@ const sections = [
   { key: "qa", name: "Quant (QA)", max: 66 },
 ];
 const steps = [
-  ["Download your response sheet", "Save the response sheet from the CAT candidate login as an HTML or PDF file, or copy its link."],
+  ["Download your response sheet", "Save the response sheet from the CAT candidate login as a complete HTML page, or copy its link."],
   ["Upload the file or paste the link", "We read your answers, match them with the correct answers and add up the marks section by section."],
   ["Check the marks", "Review the marks we found. You can correct any section before you continue."],
   ["See your percentile", "Log in with Google to see your overall and sectional percentile."],
@@ -24,7 +24,7 @@ const features = [
 const downloadSteps = [
   ["Open the CAT candidate login", "Go to iimcat.ac.in and log in with your CAT 2026 user ID and password."],
   ["Open your response sheet", "Select the option to view your response sheet once IIM Indore releases it. It lists every question you saw, the option you chose and your answer."],
-  ["Save the file", "If you get a PDF, keep it as it is. If you get a web page, use your browser's Save Page As option and choose the complete web page (HTML). Do not use a screenshot."],
+  ["Save the file", "Use your browser's Save Page As option and choose the complete web page (HTML). A PDF or screenshot does not show every correct answer, so avoid them."],
   ["Upload it here", "Choose the file on this page, or copy the sheet link and use the Paste link tab."],
 ];
 const nextSteps = [
@@ -41,9 +41,9 @@ const faqs = [
   ["What is the maximum score in CAT 2026?", "The maximum is 204 marks for 68 questions: 72 in VARC (24 questions), 66 in LRDI (22 questions) and 66 in Quant (22 questions)."],
   ["What is a good score in CAT 2026?", "It depends on the percentile you need. Our expected scores are about 85+ for 99 percentile, 62+ for 95 percentile and 51+ for 90 percentile. Many B-schools also set sectional cutoffs and weigh your profile, so check each college's criteria."],
   ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The calculator shows your raw marks and an estimated percentile, and the official scaled score is shown on your scorecard."],
-  ["The calculator could not read my file. What should I do?", "Upload the original PDF, or save the response sheet again as a complete HTML page and upload that. A screenshot or a scanned copy cannot be read. If nothing works, enter your marks manually in the CAT percentile predictor."],
+  ["The calculator could not read my file. What should I do?", "Save the response sheet again as a complete HTML page and upload that, or paste its link. A PDF, screenshot or scanned copy may not show the correct answers. If nothing works, enter your marks manually in the CAT percentile predictor."],
   ["Why do I need to log in?", "A free Google login shows your percentile and saves your marks so you can come back to them."],
-  ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, upload the PDF if you have one, or copy your response sheet link and use the Paste link tab instead."],
+  ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, copy your response sheet link and use the Paste link tab instead."],
   ["When will CAT 2026 results be declared?", "Results are expected in the first week of January 2027, as per the information bulletin. Scorecards are available on iimcat.ac.in."],
 ];
 const tbl = (t) => `<div class="glass rounded-2xl overflow-hidden my-5"><div class="overflow-x-auto"><table class="w-full text-sm min-w-[420px]"><thead><tr class="border-b border-ink-100/15">${t.head.map((h) => `<th scope="col" class="text-left px-5 py-3 font-display text-ink-100">${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr class="border-b border-ink-100/10 last:border-0 odd:bg-ink-100/[0.03]">${r.map((c, i) => (i ? `<td class="px-5 py-3 text-ink-200">${c}</td>` : `<th scope="row" class="text-left px-5 py-3 font-display text-brand-400">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
@@ -201,7 +201,7 @@ const ld = [
       <div id="panel-file" role="tabpanel" aria-labelledby="tab-file" class="mt-5">
         <label id="drop" for="file" class="drop flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink-100/25 px-6 py-10 text-center">
           <span class="font-display text-lg font-bold text-ink-100">Choose your response sheet</span>
-          <span class="mt-1 text-sm text-ink-200">or drop the saved HTML or PDF file here</span>
+          <span class="mt-1 text-sm text-ink-200">or drop the saved HTML file here (a PDF will not show all correct answers)</span>
           <span id="file-name" class="mt-3 text-sm font-semibold text-brand-400"></span>
           <input id="file" type="file" accept=".html,.htm,.pdf,text/html,application/pdf" class="sr-only" />
         </label>
@@ -416,9 +416,6 @@ const ld = [
 <script>
   import { supabase } from '../lib/supabase'
   import { estimate } from '../data/catPercentile.js'
-  // Optional fallback only (used for PDFs, where option colours are lost).
-  // HTML response sheets carry the correct answers themselves.
-  import answerKey from '../data/catKey2026.json'
 
   const $ = (id) => document.getElementById(id)
   const review = $('review')
@@ -574,17 +571,14 @@ const ld = [
   }
 
   // +3 correct, -1 wrong MCQ, 0 for wrong or unattempted TITA, 0 for unattempted.
-  // The sheet's own correct answer wins; the key file is only a fallback.
+  // The correct answer is read from the response sheet itself, so no answer key is needed.
   function addMarks(qs) {
     const out = { varc: 0, lrdi: 0, qa: 0 }
     let matched = 0
     qs.forEach((q, i) => {
       const sec = q.section || (i < 24 ? 'varc' : i < 46 ? 'lrdi' : 'qa')
-      const k = answerKey[q.qid]
-      const ans = q.right != null && q.right !== ''
-        ? String(q.right)
-        : (k != null ? String(k.a != null ? k.a : k) : undefined)
-      if (ans == null || ans === '') return
+      const ans = q.right != null && q.right !== '' ? String(q.right) : undefined
+      if (ans == null) return
       matched++
       if (q.type === 'tita') {
         if (q.given != null && q.given !== '' && Number(q.given) === Number(ans)) out[sec] += 3
@@ -610,6 +604,10 @@ const ld = [
     if (!qs.length) { err.textContent = 'We could not read this file. Upload the original PDF or a complete HTML page of the response sheet and try again, or enter your marks in the percentile predictor.'; return }
     const { out, matched } = addMarks(qs)
     if (!matched) { err.textContent = 'We could not find the correct answers in this file. Save the response sheet as a complete HTML page and upload that, or enter your marks in the percentile predictor.'; return }
+    const missing = qs.filter((q) => q.type === 'mcq' && q.chosenNo && !q.right).length
+    if (missing) {
+      err.textContent = missing + ' attempted MCQs have no correct answer in this file, so they were counted as 0. Upload the HTML response sheet or paste the link for accurate marks.'
+    }
     const { data: sess } = await supabase.auth.getSession()
     if (!sess.session) {
       try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa), sheetUrl })) } catch (x) {}
