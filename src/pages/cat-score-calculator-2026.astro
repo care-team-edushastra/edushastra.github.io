@@ -492,7 +492,7 @@ const ld = [
     const chosenNo = g(/Chosen Option\s*:\s*(\d)/i) || ''
     const chosenId = chosenNo ? g(new RegExp('Option ' + chosenNo + ' ID\\s*:\\s*(\\d+)', 'i')) || '' : ''
     const given = g(/Given Answer\s*:\s*(-?[\d.]+)/i)
-    const qt = g(/Question Type\s*:\s*(\w+)/i)
+    const qt = g(/Question Type\s*:\s*(MCQ|SA|TITA)/i)
     const type = qt ? (/^mcq$/i.test(qt) ? 'mcq' : 'tita') : (given != null ? 'tita' : 'mcq')
     // Works for TITA ("Possible Answer: 3142") and for sheets that print the answer as text.
     const right = g(/(?:Right|Correct|Possible)\s*Answer\s*:\s*([^\s]+)/i)
@@ -510,16 +510,19 @@ const ld = [
     return s ? s[1] : ''
   }
 
+  // textContent glues table cells together ("MCQQuestion ID"), so put a space where each tag was.
+  const spaced = (el) => clean(el.innerHTML.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '))
+
   function parseSheet(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    const all = clean(doc.body ? doc.body.textContent : '')
+    const all = doc.body ? spaced(doc.body) : ''
     const slot = slotFromText(all)
 
     let section = null
     const qs = []
     doc.querySelectorAll('.section-lbl, .question-pnl').forEach((el) => {
       if (el.classList.contains('section-lbl')) { section = sectionOf(clean(el.textContent)) || section; return }
-      const q = readQuestion(clean(el.textContent), section)
+      const q = readQuestion(spaced(el), section)
       if (!q) return
       // The correct answer is marked by the rightAns cell:
       //   MCQ:  <td class="rightAns">3. option text</td>
