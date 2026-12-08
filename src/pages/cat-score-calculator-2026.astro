@@ -421,6 +421,16 @@ const ld = [
   const review = $('review')
   let sheetUrl = ''
   let card = null // { name, slot, secs: [...], all, pcts }
+  const LOGO_URL = '/wp-content/uploads/2024/09/eduShastra-logo_new.png'    // your logo URL
+  const PROMO_URL = '/wp-content/uploads/2026/12/Apex-99-ile-Batches.webp'  // your promo image URL
+  const loadImg = (src) => {
+    const im = new Image()
+    im.crossOrigin = 'anonymous'
+    im.onload = () => { if (card && !$('result').classList.contains('hidden')) drawCard(card, false) }
+    im.src = src
+    return im
+  }
+  const logoImg = loadImg(LOGO_URL), promoImg = loadImg(PROMO_URL)
   const KEYS = ['varc', 'lrdi', 'qa']
   const NAMES = { varc: 'VARC', lrdi: 'LRDI', qa: 'Quant' }
   const STORE = 'catSheetMarks'
@@ -775,6 +785,7 @@ const ld = [
     try { localStorage.removeItem(PENDING) } catch (x) {}
     sheetUrl = saved.sheetUrl || ''
     card = saved.card
+    try { localStorage.removeItem(STORE) } catch (x) {}
     if (saved.slot) run(saved)
     else askSlot(saved)
   }
@@ -808,9 +819,13 @@ const ld = [
     // brand
     x.textAlign = 'right'; x.fillStyle = NAVY; x.font = F(800, 32)
     x.fillText('EduShastra', 993, 46); x.fillText('Score Predictor', 1060, 76)
-    // logo placeholder (left out of the PNG)
-    if (!ex) {
-      const LX = 735, LY = 14, LS = 72
+    // logo (placeholder shows only if the image is missing)
+    const LX = 735, LY = 14, LS = 72
+    if (logoImg.naturalWidth) {
+      const sc = Math.min(LS / logoImg.naturalWidth, LS / logoImg.naturalHeight)
+      const iw = logoImg.naturalWidth * sc, ih = logoImg.naturalHeight * sc
+      x.drawImage(logoImg, LX + (LS - iw) / 2, LY + (LS - ih) / 2, iw, ih)
+    } else if (!ex) {
       x.save(); x.fillStyle = 'rgba(18,40,90,.08)'; x.fillRect(LX, LY, LS, LS)
       x.strokeStyle = NAVY; x.lineWidth = 2; x.setLineDash([6, 4]); x.strokeRect(LX, LY, LS, LS)
       x.setLineDash([]); x.fillStyle = NAVY; x.font = F(600, 14); x.textAlign = 'center'
@@ -867,8 +882,14 @@ const ld = [
     x.fillStyle = ACC; x.beginPath(); x.roundRect(X + 32, PY + 174, bw, 52, 10); x.fill()
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('Apply Now', X + 32 + bw / 2, PY + 208)
     x.textAlign = 'left'; x.fillStyle = '#c9d4f2'; x.font = F(400, 17); x.fillText('Enrollment via Entrance Test', X + 32, PY + 256)
-    // promo image placeholder (left out of the PNG)
-    if (!ex) {
+    // promo image (cover-fit, rounded; placeholder shows only if the image is missing)
+    if (promoImg.naturalWidth) {
+      x.save(); x.beginPath(); x.roundRect(IX, IY, IW, IH, 12); x.clip()
+      const sc = Math.max(IW / promoImg.naturalWidth, IH / promoImg.naturalHeight)
+      const iw = promoImg.naturalWidth * sc, ih = promoImg.naturalHeight * sc
+      x.drawImage(promoImg, IX + (IW - iw) / 2, IY + (IH - ih) / 2, iw, ih)
+      x.restore()
+    } else if (!ex) {
       x.save(); x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.roundRect(IX, IY, IW, IH, 12); x.fill()
       x.strokeStyle = '#fff'; x.lineWidth = 2; x.setLineDash([6, 4]); x.stroke(); x.setLineDash([])
       x.fillStyle = '#fff'; x.font = F(600, 16); x.textAlign = 'center'; x.fillText('Your promo image', IX + IW / 2, IY + IH / 2 + 5); x.restore()
