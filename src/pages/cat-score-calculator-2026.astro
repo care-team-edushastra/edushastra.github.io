@@ -13,8 +13,8 @@ const sections = [
 const steps = [
   ["Download your response sheet", "Save the response sheet from the CAT candidate login as a complete HTML page, or copy its link."],
   ["Upload the file or paste the link", "We read your answers, match them with the correct answers and add up the marks section by section."],
-  ["Check the marks", "Review the marks we found. You can correct any section before you continue."],
-  ["See your percentile", "Log in with Google to see your overall and sectional percentile."],
+  ["Log in with Google", "A free Google login unlocks your score card."],
+  ["See your score card", "Get your name, slot, correct, wrong and skipped counts, raw score and percentile on a score card you can download."],
 ];
 const features = [
   ["Section-wise marks", "Your VARC, LRDI and Quant marks are worked out from the response sheet, using the official +3 / -1 scheme."],
@@ -33,7 +33,7 @@ const nextSteps = [
   ["Keep practising", "Start CAT 2027 preparation early with free mocks and sectional tests.", "/free-cat-mocks/", "Free CAT mocks"],
 ];
 const faqs = [
-  ["What is the CAT Score Calculator 2026?", "It is a free EduShastra tool that works out your CAT 2026 marks from your response sheet and estimates your overall and sectional percentile. You upload the response sheet file or paste its link, check the marks we find and log in to see your percentile."],
+  ["What is the CAT Score Calculator 2026?", "It is a free EduShastra tool that works out your CAT 2026 marks from your response sheet and estimates your overall and sectional percentile. You upload the response sheet file or paste its link, log in and see your score card."],
   ["Is my response sheet stored?", "No. An uploaded file is read inside your browser and is not sent to us. If you paste a link, our server fetches the page only to read it and does not keep it. We save your marks and percentile after you log in, not the sheet, your name or your roll number."],
   ["How are the marks calculated?", "A correct answer gives +3. A wrong MCQ gives -1. A wrong or unattempted TITA question gives 0, because TITA has no negative marking. Unattempted questions give 0."],
   ["Can I calculate my CAT 2026 score without the response sheet?", "Yes. Count your correct answers, wrong MCQs and correct TITA questions in each section, then apply +3 per correct answer and -1 per wrong MCQ. You can also enter your marks directly in the CAT percentile predictor."],
@@ -42,7 +42,7 @@ const faqs = [
   ["What is a good score in CAT 2026?", "It depends on the percentile you need. Our expected scores are about 85+ for 99 percentile, 62+ for 95 percentile and 51+ for 90 percentile. Many B-schools also set sectional cutoffs and weigh your profile, so check each college's criteria."],
   ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The calculator shows your raw marks and an estimated percentile, and the official scaled score is shown on your scorecard."],
   ["The calculator could not read my file. What should I do?", "Save the response sheet again as a complete HTML page and upload that, or paste its link. A PDF, screenshot or scanned copy may not show the correct answers. If nothing works, enter your marks manually in the CAT percentile predictor."],
-  ["Why do I need to log in?", "A free Google login shows your percentile and saves your marks so you can come back to them."],
+  ["Why do I need to log in?", "A free Google login shows your score card and percentile and saves your marks so you can come back to them."],
   ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, copy your response sheet link and use the Paste link tab instead."],
   ["When will CAT 2026 results be declared?", "Results are expected in the first week of January 2027, as per the information bulletin. Scorecards are available on iimcat.ac.in."],
 ];
@@ -218,9 +218,10 @@ const ld = [
       <p class="mt-4 text-xs text-ink-200">Privacy: an uploaded file is read in your browser and is not sent to us. We never save the sheet, your name or your roll number.</p>
     </div>
 
+    <!-- Shown only when the slot cannot be read from the sheet -->
     <form id="review" novalidate class="glass mt-6 hidden space-y-5 rounded-3xl p-6 sm:p-8" aria-live="polite">
       <div>
-        <h2 class="font-display text-2xl font-bold text-ink-100">Check your marks</h2>
+        <h2 class="font-display text-2xl font-bold text-ink-100">Select your slot</h2>
         <p id="read-note" class="mt-1 text-sm text-ink-200"></p>
       </div>
       <label class="block text-sm font-bold text-ink-100">Slot
@@ -229,31 +230,30 @@ const ld = [
           <option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option>
         </select>
       </label>
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div class="hidden">
         {sections.map((s) => (
-          <label class="block rounded-xl border border-ink-100/15 p-4 text-sm font-semibold text-ink-100">
-            {s.name} <span class="font-normal text-ink-200">(max {s.max})</span>
-            <input type="number" name={s.key} min="-15" max={s.max} step="1" inputmode="numeric" required class={inputCls} />
-          </label>
+          <input type="number" name={s.key} min="-15" max={s.max} step="1" />
         ))}
       </div>
       <p id="error" role="alert" class="text-sm text-red-700"></p>
-      <button type="submit" class="btn w-full rounded-full py-3.5 font-semibold">Show my percentile</button>
+      <button type="submit" class="btn w-full rounded-full py-3.5 font-semibold">Show my score card</button>
     </form>
 
     <section id="gate" class="glass-gold mt-6 hidden rounded-3xl p-6 text-center">
-      <h2 class="font-display text-2xl font-bold text-ink-100">Log in to see your marks and percentile</h2>
-      <p class="mt-2 text-ink-200">It takes one tap with Google. After login you come back here and your marks and percentile are shown.</p>
+      <h2 class="font-display text-2xl font-bold text-ink-100">Log in to see your score card</h2>
+      <p class="mt-2 text-ink-200">It takes one tap with Google. After login you come back here and your score card is shown.</p>
       <button id="google" type="button" class="btn mt-4 rounded-full px-7 py-3 font-semibold">Continue with Google</button>
       <p id="gate-error" role="alert" class="mt-3 text-sm text-red-700"></p>
     </section>
 
-    <section id="result" class="glass mt-6 hidden rounded-3xl p-6 text-center" aria-live="polite">
-      <p class="text-sm text-ink-200">Your predicted percentile</p>
-      <p id="pct" class="font-display text-6xl font-medium text-brand-500"></p>
-      <p class="mt-3 text-ink-200">Total marks: <strong id="total" class="text-ink-100"></strong></p>
-      <div id="sections" class="mt-5 grid gap-3 sm:grid-cols-3"></div>
-      <a href="https://www.edushastra.com/cat-coaching/" class="btn mt-4 inline-block rounded-full px-6 py-3 text-sm font-semibold">Plan your next step with EduShastra</a>
+    <section id="result" class="glass mt-6 hidden rounded-3xl p-4 sm:p-6 text-center" aria-live="polite">
+      <div class="overflow-x-auto">
+        <canvas id="cv" width="2160" height="1760" class="w-full h-auto rounded-lg border border-ink-100/15" aria-label="Your predicted CAT 2026 score card"></canvas>
+      </div>
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <button id="dl" type="button" class="btn rounded-full px-6 py-3 text-sm font-semibold">Download PNG</button>
+        <a href="https://www.edushastra.com/cat-coaching/" class="glass inline-block rounded-full px-6 py-3 text-sm font-semibold text-ink-100 hover:text-brand-400">Plan your next step with EduShastra</a>
+      </div>
     </section>
   </div>
 </section>
@@ -261,7 +261,7 @@ const ld = [
 <section id="overview" class="py-10 px-6"><div class="max-w-5xl mx-auto">
   <h2 class="font-display text-3xl md:text-4xl font-bold text-ink-100 mb-5">What the CAT Score Calculator 2026 Does</h2>
   <div class="space-y-4 leading-relaxed text-ink-200">
-    <p>Once the CAT 2026 response sheet is out, most candidates want one thing: their score. This CAT score calculator 2026 reads your response sheet, checks each answer against the correct answer and adds up your marks in VARC, LRDI and Quant. You can then correct any section and see your estimated percentile.</p>
+    <p>Once the CAT 2026 response sheet is out, most candidates want one thing: their score. This CAT score calculator 2026 reads your response sheet, checks each answer against the correct answer and adds up your marks in VARC, LRDI and Quant. You then get a score card with your correct, wrong and skipped counts, raw score and estimated percentile.</p>
   </div>
   <div class="mt-6 grid gap-4 md:grid-cols-3">
     {features.map(([k, v]) => (
@@ -420,6 +420,7 @@ const ld = [
   const $ = (id) => document.getElementById(id)
   const review = $('review')
   let sheetUrl = ''
+  let card = null // { name, slot, secs: [...], all, pcts }
   const KEYS = ['varc', 'lrdi', 'qa']
   const NAMES = { varc: 'VARC', lrdi: 'LRDI', qa: 'Quant' }
   const STORE = 'catSheetMarks'
@@ -510,6 +511,12 @@ const ld = [
     return s ? s[1] : ''
   }
 
+  // Candidate name from the sheet header. Change the label here if your sheets use a different one.
+  function nameFromText(all) {
+    const m = all.match(/(?:Participant|Candidate)\s*Name\s*:?\s*(.+?)\s+(?:Test Center|Test Date|Test Time|Participant ID|Subject|Venue|Roll|Candidate)\b/i)
+    return m ? clean(m[1]) : ''
+  }
+
   // textContent glues table cells together ("MCQQuestion ID"), so put a space where each tag was.
   const spaced = (el) => clean(el.innerHTML.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '))
 
@@ -517,6 +524,7 @@ const ld = [
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const all = doc.body ? spaced(doc.body) : ''
     const slot = slotFromText(all)
+    const name = nameFromText(all)
 
     let section = null
     const qs = []
@@ -536,7 +544,7 @@ const ld = [
       }
       qs.push(q)
     })
-    return { slot, qs }
+    return { slot, qs, name }
   }
 
   // ---- PDF reading (runs in the browser, library loaded only when a PDF is chosen) ----
@@ -557,6 +565,7 @@ const ld = [
   function parsePdfText(text) {
     const all = clean(text)
     const slot = slotFromText(all)
+    const name = nameFromText(all)
     const heads = [...all.matchAll(/Section\s*:?\s*(Verbal|Data Interpretation|Logical|Quantitative|VARC|DILR|LRDI|QA)\b/gi)]
       .map((m) => ({ at: m.index, sec: sectionOf(m[1]) }))
     // Each question starts at "Q.1", "Q.2" ... and carries its own Question ID block.
@@ -570,26 +579,36 @@ const ld = [
       const q = readQuestion(p, sec)
       if (q) qs.push(q)
     })
-    return { slot, qs }
+    return { slot, qs, name }
   }
 
-  // +3 correct, -1 wrong MCQ, 0 for wrong or unattempted TITA, 0 for unattempted.
+  // Counts per section: correct MCQ (C), wrong MCQ (M), correct TITA (T), unattempted (S), raw marks.
+  // +3 correct, -1 wrong MCQ, 0 for wrong TITA and unattempted.
   // The correct answer is read from the response sheet itself, so no answer key is needed.
   function addMarks(qs) {
-    const out = { varc: 0, lrdi: 0, qa: 0 }
+    const blank = () => ({ C: 0, M: 0, T: 0, S: 0, raw: 0 })
+    const out = { varc: blank(), lrdi: blank(), qa: blank() }
     let matched = 0
     qs.forEach((q, i) => {
       const sec = q.section || (i < 24 ? 'varc' : i < 46 ? 'lrdi' : 'qa')
+      const o = out[sec]
       const ans = q.right != null && q.right !== '' ? String(q.right) : undefined
+      if (ans != null) matched++
+      const attempted = q.type === 'tita' ? (q.given != null && q.given !== '') : !!q.chosenNo
+      if (!attempted) { o.S++; return }
       if (ans == null) return
-      matched++
       if (q.type === 'tita') {
-        if (q.given != null && q.given !== '' && Number(q.given) === Number(ans)) out[sec] += 3
-      } else if (q.chosenNo) {
-        out[sec] += (q.chosenNo === ans || q.chosenId === ans) ? 3 : -1
-      }
+        if (Number(q.given) === Number(ans)) { o.T++; o.raw += 3 }
+      } else if (q.chosenNo === ans || q.chosenId === ans) { o.C++; o.raw += 3 }
+      else { o.M++; o.raw -= 1 }
     })
     return { out, matched }
+  }
+
+  function buildCard(out, name, slot) {
+    const secs = KEYS.map((k) => ({ lab: NAMES[k], ...out[k] }))
+    const all = secs.reduce((a, s) => ({ lab: 'Overall', C: a.C + s.C, M: a.M + s.M, T: a.T + s.T, S: a.S + s.S, raw: a.raw + s.raw }), { C: 0, M: 0, T: 0, S: 0, raw: 0 })
+    return { name: name || 'Candidate', slot, secs, all }
   }
 
   async function handleSheet(input, isPdf) {
@@ -603,25 +622,32 @@ const ld = [
     } else {
       parsed = parseSheet(input)
     }
-    const { slot, qs } = parsed
+    const { slot, qs, name } = parsed
     if (!qs.length) { err.textContent = 'We could not read this file. Upload the original PDF or a complete HTML page of the response sheet and try again, or enter your marks in the percentile predictor.'; return }
     const { out, matched } = addMarks(qs)
     if (!matched) { err.textContent = 'We could not find the correct answers in this file. Save the response sheet as a complete HTML page and upload that, or enter your marks in the percentile predictor.'; return }
     const missing = qs.filter((q) => q.type === 'mcq' && q.chosenNo && !q.right).length
-    if (missing) {
-      err.textContent = missing + ' attempted MCQs have no correct answer in this file, so they were counted as 0. Upload the HTML response sheet or paste the link for accurate marks.'
-    }
+    if (missing) err.textContent = missing + ' attempted MCQs have no correct answer in this file, so they were counted as 0. Upload the HTML response sheet or paste the link for accurate marks.'
+    card = buildCard(out, name, slot)
+    const d = { slot, varc: String(out.varc.raw), lrdi: String(out.lrdi.raw), qa: String(out.qa.raw) }
     const { data: sess } = await supabase.auth.getSession()
     if (!sess.session) {
-      try { localStorage.setItem(STORE, JSON.stringify({ slot, varc: String(out.varc), lrdi: String(out.lrdi), qa: String(out.qa), sheetUrl })) } catch (x) {}
+      try { localStorage.setItem(STORE, JSON.stringify({ ...d, sheetUrl, card })) } catch (x) {}
       $('gate').classList.remove('hidden')
       $('gate').scrollIntoView({ behavior: 'smooth' })
       return
     }
-    review.elements.slot.value = slot
-    KEYS.forEach((k) => { review.elements[k].value = String(out[k]) })
-    $('read-note').textContent = 'We read ' + qs.length + ' questions and matched ' + matched + ' with the correct answers.' +
-      (matched < qs.length ? ' The rest are counted as 0. Correct the marks below if needed.' : ' Correct the marks below if needed.')
+    if (!slot) { // slot not found in the sheet: ask for it only
+      askSlot(d)
+      return
+    }
+    run(d)
+  }
+
+  function askSlot(d) {
+    review.elements.slot.value = ''
+    KEYS.forEach((k) => { review.elements[k].value = d[k] })
+    $('read-note').textContent = 'We could not detect your slot from the sheet. Select it to see your score card.'
     $('error').textContent = ''
     review.classList.remove('hidden')
     review.scrollIntoView({ behavior: 'smooth' })
@@ -673,7 +699,7 @@ const ld = [
   function validate(d) {
     if (!d.slot) return 'Please select your slot.'
     for (const k of KEYS) {
-      if (d[k] === '') return 'Please fill in every field.'
+      if (d[k] === '') return 'Marks are missing. Please upload the response sheet again.'
       const n = Number(d[k]), max = Number(review.elements[k].max)
       if (!Number.isInteger(n) || n < -15 || n > max) return NAMES[k] + ' marks must be a whole number between -15 and ' + max + '.'
     }
@@ -711,23 +737,15 @@ const ld = [
       $('gate').scrollIntoView({ behavior: 'smooth' })
       return
     }
+    if (!card) return
     const { total, secs } = score(d)
     const pcts = { overall: estimate(d.slot, 'overall', total) }
     for (const k of KEYS) pcts[k] = estimate(d.slot, k, secs[k])
-    $('pct').textContent = pcts.overall.toFixed(2)
-    $('total').textContent = total
-    const box = $('sections')
-    box.textContent = ''
-    for (const k of KEYS) {
-      const card = document.createElement('div')
-      card.className = 'rounded-xl border border-ink-100/15 p-3'
-      const name = document.createElement('p'); name.className = 'text-xs font-semibold text-ink-200'; name.textContent = NAMES[k]
-      const val = document.createElement('p'); val.className = 'font-display text-2xl font-bold text-ink-100'; val.textContent = pcts[k].toFixed(2)
-      const sc = document.createElement('p'); sc.className = 'text-xs text-ink-200'; sc.textContent = 'Marks ' + secs[k]
-      card.append(name, val, sc)
-      box.appendChild(card)
-    }
+    card.slot = d.slot
+    card.pcts = pcts
+    drawCard(card, false)
     $('gate').classList.add('hidden')
+    review.classList.add('hidden')
     $('result').classList.remove('hidden')
     $('result').scrollIntoView({ behavior: 'smooth' })
     save(d, total, pcts)
@@ -738,8 +756,7 @@ const ld = [
     const d = readForm()
     const err = validate(d)
     $('error').textContent = err
-    if (err) return
-    try { localStorage.setItem(STORE, JSON.stringify({ ...d, sheetUrl })) } catch (x) {}
+    if (err || !card) return
     run(d)
   })
 
@@ -748,23 +765,115 @@ const ld = [
     startLogin(true)
   })
 
-  // After the Google redirect, restore the marks and show the result.
+  // After the Google redirect, restore the card data and show the result.
   async function restore() {
-    let saved = null
-    try { saved = JSON.parse(localStorage.getItem(STORE) || 'null') } catch (x) {}
-    if (!saved) return
-    let pending = false
-    try { pending = localStorage.getItem(PENDING) === '1' } catch (x) {}
-    if (!pending) return
+    let saved = null, pending = false
+    try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); pending = localStorage.getItem(PENDING) === '1' } catch (x) {}
+    if (!saved || !pending || !saved.card) return
     const { data } = await supabase.auth.getSession()
     if (!data.session) return
     try { localStorage.removeItem(PENDING) } catch (x) {}
     sheetUrl = saved.sheetUrl || ''
-    Object.entries(saved).forEach(([k, v]) => { if (review.elements[k]) review.elements[k].value = v })
-    review.classList.remove('hidden')
-    if (!validate(saved)) run(saved)
+    card = saved.card
+    if (saved.slot) run(saved)
+    else askSlot(saved)
   }
   restore()
+
+  // ---- download PNG (placeholders are left out) ----
+  $('dl').addEventListener('click', () => {
+    if (!card) return
+    drawCard(card, true)
+    const a = document.createElement('a')
+    a.download = 'cat-2026-score-card.png'
+    a.href = $('cv').toDataURL('image/png')
+    a.click()
+    drawCard(card, false)
+  })
+
+  // ---- score card ----
+  function drawCard(r, ex) {
+    const cv = $('cv'), x = cv.getContext('2d')
+    x.setTransform(2, 0, 0, 2, 0, 0)
+    const W = 1080, H = 880
+    const NAVY = '#12285a', NAVY2 = '#1d3d86', ACC = '#f47b20', INK = '#1b2236', TINT = '#fdf1e6'
+    const F = (w, s) => `${w} ${s}px "Segoe UI",Arial,sans-serif`
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff6ec'; x.fillRect(0, 0, W, H)
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left'
+    // title
+    const t1 = 'You scored ', t2 = String(r.all.raw), t3 = ' marks in CAT 2026.'
+    x.font = F(700, 34); x.fillStyle = INK; x.fillText(t1, 20, 72)
+    const w1 = x.measureText(t1).width; x.fillStyle = NAVY; x.fillText(t2, 20 + w1, 72)
+    const w2 = x.measureText(t2).width; x.fillStyle = INK; x.fillText(t3, 20 + w1 + w2, 72)
+    // brand
+    x.textAlign = 'right'; x.fillStyle = NAVY; x.font = F(800, 32)
+    x.fillText('EduShastra', 993, 46); x.fillText('Score Predictor', 1060, 76)
+    // logo placeholder (left out of the PNG)
+    if (!ex) {
+      const LX = 735, LY = 14, LS = 72
+      x.save(); x.fillStyle = 'rgba(18,40,90,.08)'; x.fillRect(LX, LY, LS, LS)
+      x.strokeStyle = NAVY; x.lineWidth = 2; x.setLineDash([6, 4]); x.strokeRect(LX, LY, LS, LS)
+      x.setLineDash([]); x.fillStyle = NAVY; x.font = F(600, 14); x.textAlign = 'center'
+      x.fillText('Your image', LX + LS / 2, LY + LS / 2 + 5); x.restore()
+    }
+    x.textAlign = 'left'
+    // identity (name is plain, not blurred)
+    const dots = (x1, x2, y) => { x.save(); x.strokeStyle = 'rgba(18,40,90,.55)'; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(x1, y); x.lineTo(x2, y); x.stroke(); x.restore() }
+    x.font = F(400, 21); x.fillStyle = INK; x.fillText('Name of the candidate:', 20, 140)
+    x.font = F(600, 21); x.fillText(String(r.name).slice(0, 40), 262, 140); dots(262, 1060, 150)
+    x.font = F(400, 21); x.fillText('Slot:', 20, 198)
+    x.font = F(700, 23); x.fillText(String(r.slot), 70, 198); dots(60, 120, 208)
+    // table
+    const X = 20, Y = 250, TW = 1040, cw = [.12, .13, .12, .14, .11, .13, .25].map((c) => c * TW)
+    const heads = ['SECTION', 'CORRECT MCQ', 'WRONG MCQ', 'CORRECT TITA', 'SKIPPED', 'RAW SCORE', 'EXPECTED %ILE']
+    const pc = r.pcts || { overall: 0, varc: 0, lrdi: 0, qa: 0 }
+    const rows = [...r.secs.map((s, i) => ({ ...s, p: pc[KEYS[i]] })), { ...r.all, p: pc.overall }]
+    const HH = 48, RH = 60, TH = HH + RH * 4
+    x.fillStyle = '#fff'; x.fillRect(X, Y, TW, TH)
+    x.fillStyle = '#e8650a'; x.fillRect(X, Y, TW, HH)
+    x.fillStyle = TINT; x.fillRect(X, Y + HH + RH * 3, TW, RH)
+    // watermark
+    x.save(); x.beginPath(); x.rect(X, Y + HH, TW, RH * 4); x.clip(); x.globalAlpha = .13; x.fillStyle = ACC; x.font = F(700, 34)
+    for (let yy = Y + HH + 40; yy < Y + TH + 60; yy += 110) for (let xx = X - 30 + (((yy / 110) | 0) % 2) * 140; xx < X + TW; xx += 300) { x.save(); x.translate(xx, yy); x.rotate(-.35); x.fillText('Edushastra', 0, 0); x.restore() }
+    x.restore()
+    // grid
+    x.strokeStyle = '#c4cbdc'; x.lineWidth = 1
+    let cx = X
+    for (let i = 0; i < cw.length; i++) { if (i > 0) { x.beginPath(); x.moveTo(cx, Y + HH); x.lineTo(cx, Y + TH); x.stroke() } cx += cw[i] }
+    for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(X, Y + HH + RH * i); x.lineTo(X + TW, Y + HH + RH * i); x.stroke() }
+    x.strokeStyle = '#b94d05'; x.lineWidth = 2; x.strokeRect(X, Y, TW, TH)
+    x.fillStyle = '#fff'; x.font = F(700, 14); x.textAlign = 'center'; cx = X
+    heads.forEach((h, i) => { x.fillText(h, cx + cw[i] / 2, Y + 30); cx += cw[i] })
+    rows.forEach((s, ri) => {
+      const cy = Y + HH + RH * ri + RH / 2 + 7; cx = X
+      ;[s.lab, s.C, s.M, s.T, s.S, s.raw, Number(s.p).toFixed(2)].forEach((v, i) => {
+        x.textAlign = 'center'
+        if (i === 0) { x.textAlign = 'left'; x.font = F(700, 19); x.fillStyle = ri === 3 ? INK : '#b94d05'; x.fillText(String(v), cx + 16, cy) }
+        else if (i === 5) { x.font = F(800, 21); x.fillStyle = INK; x.fillText(String(v), cx + cw[i] / 2, cy) }
+        else if (i === 6) { x.font = F(700, 20); x.fillStyle = ACC; x.fillText(String(v), cx + cw[i] / 2, cy) }
+        else { x.font = F(400, 19); x.fillStyle = '#333b52'; x.fillText(String(v), cx + cw[i] / 2, cy) }
+        cx += cw[i]
+      })
+    })
+    // promo block
+    const PY = 568, PH = 292, IW = 440, IH = Math.round(IW * 9 / 20), IX = X + TW - IW - 20, IY = PY + Math.round((PH - IH) / 2)
+    const pg = x.createLinearGradient(X, PY, X + TW, PY); pg.addColorStop(0, NAVY); pg.addColorStop(1, NAVY2)
+    x.fillStyle = pg; x.beginPath(); x.roundRect(X, PY, TW, PH, 16); x.fill()
+    x.textAlign = 'left'
+    x.fillStyle = '#fff'; x.font = F(800, 38); x.fillText('Edushastra Apex Batches', X + 32, PY + 64)
+    x.fillStyle = '#ffb77d'; x.font = F(700, 22); x.fillText('CAT 2027 · Live classes · Offline · Hybrid', X + 32, PY + 100)
+    x.fillStyle = '#fff'; x.font = F(600, 24); x.fillText('+99%ile Apex-25 Batches', X + 32, PY + 152)
+    x.font = F(700, 22); const bw = x.measureText('Apply Now').width + 48
+    x.fillStyle = ACC; x.beginPath(); x.roundRect(X + 32, PY + 174, bw, 52, 10); x.fill()
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('Apply Now', X + 32 + bw / 2, PY + 208)
+    x.textAlign = 'left'; x.fillStyle = '#c9d4f2'; x.font = F(400, 17); x.fillText('Enrollment via Entrance Test', X + 32, PY + 256)
+    // promo image placeholder (left out of the PNG)
+    if (!ex) {
+      x.save(); x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.roundRect(IX, IY, IW, IH, 12); x.fill()
+      x.strokeStyle = '#fff'; x.lineWidth = 2; x.setLineDash([6, 4]); x.stroke(); x.setLineDash([])
+      x.fillStyle = '#fff'; x.font = F(600, 16); x.textAlign = 'center'; x.fillText('Your promo image', IX + IW / 2, IY + IH / 2 + 5); x.restore()
+    }
+  }
 </script>
 <script is:inline>
   (() => {
