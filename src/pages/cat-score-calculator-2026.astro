@@ -40,7 +40,7 @@ const faqs = [
   ["Does TITA have negative marking in CAT 2026?", "No. TITA (type in the answer) questions carry no negative marking. Only wrong MCQs lose 1 mark."],
   ["What is the maximum score in CAT 2026?", "The maximum is 204 marks for 68 questions: 72 in VARC (24 questions), 66 in LRDI (22 questions) and 66 in Quant (22 questions)."],
   ["What is a good score in CAT 2026?", "It depends on the percentile you need. Our expected scores are about 85+ for 99 percentile, 62+ for 95 percentile and 51+ for 90 percentile. Many B-schools also set sectional cutoffs and weigh your profile, so check each college's criteria."],
-  ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The calculator shows your raw marks and an estimated percentile, and the official scaled score is shown on your scorecard."],
+  ["Is the raw score the same as the scaled score?", "No. CAT scores from different slots are normalised before percentiles are calculated. The score card shows your raw marks, an estimated scaled score and an estimated percentile. The official scaled score is shown on your IIM scorecard and may differ."],
   ["The calculator could not read my file. What should I do?", "Save the response sheet again as a complete HTML page and upload that, or paste its link. A PDF, screenshot or scanned copy may not show the correct answers. If nothing works, enter your marks manually in the CAT percentile predictor."],
   ["Why do I need to log in?", "A free Google login shows your score card and percentile and saves your marks so you can come back to them."],
   ["Can I use the CAT score calculator 2026 on my phone?", "Yes. If saving an HTML file is difficult on your phone, copy your response sheet link and use the Paste link tab instead."],
@@ -802,6 +802,11 @@ const ld = [
     drawCard(card, false)
   })
 
+  // ---- scaled score (estimate): scaled = A x raw + B, per section and slot ----
+  const SA = { varc: [.9391, 1.0269, 1.0316], lrdi: [.9494, 1.2368, 1.012], qa: [1.0264, 1.0244, .975] }
+  const SB = { varc: [4.441, -.495, -3.147], lrdi: [1.253, -2.011, -1.572], qa: [.974, 1.165, -1.42] }
+  const scaledOf = (k, raw, slot) => SA[k][slot - 1] * raw + SB[k][slot - 1]
+
   // ---- score card ----
   function drawCard(r, ex) {
     const cv = $('cv'), x = cv.getContext('2d')
@@ -839,10 +844,12 @@ const ld = [
     x.font = F(400, 21); x.fillText('Slot:', 20, 198)
     x.font = F(700, 23); x.fillText(String(r.slot), 70, 198); dots(60, 120, 208)
     // table
-    const X = 20, Y = 250, TW = 1040, cw = [.12, .13, .12, .14, .11, .13, .25].map((c) => c * TW)
-    const heads = ['SECTION', 'CORRECT MCQ', 'WRONG MCQ', 'CORRECT TITA', 'SKIPPED', 'RAW SCORE', 'EXPECTED %ILE']
+    const X = 20, Y = 250, TW = 1040, cw = [.10, .12, .11, .13, .09, .11, .14, .20].map((c) => c * TW)
+    const heads = ['SECTION', 'CORRECT MCQ', 'WRONG MCQ', 'CORRECT TITA', 'SKIPPED', 'RAW SCORE', 'SCALED SCORE', 'EXPECTED %ILE']
     const pc = r.pcts || { overall: 0, varc: 0, lrdi: 0, qa: 0 }
-    const rows = [...r.secs.map((s, i) => ({ ...s, p: pc[KEYS[i]] })), { ...r.all, p: pc.overall }]
+    const slotNo = Math.min(3, Math.max(1, Number(r.slot) || 1))
+    const secRows = r.secs.map((s, i) => ({ ...s, p: pc[KEYS[i]], sc: scaledOf(KEYS[i], s.raw, slotNo) }))
+    const rows = [...secRows, { ...r.all, p: pc.overall, sc: secRows.reduce((a, s) => a + s.sc, 0) }]
     const HH = 48, RH = 60, TH = HH + RH * 4
     x.fillStyle = '#fff'; x.fillRect(X, Y, TW, TH)
     x.fillStyle = '#e8650a'; x.fillRect(X, Y, TW, HH)
@@ -861,11 +868,12 @@ const ld = [
     heads.forEach((h, i) => { x.fillText(h, cx + cw[i] / 2, Y + 30); cx += cw[i] })
     rows.forEach((s, ri) => {
       const cy = Y + HH + RH * ri + RH / 2 + 7; cx = X
-      ;[s.lab, s.C, s.M, s.T, s.S, s.raw, Number(s.p).toFixed(2)].forEach((v, i) => {
+      ;[s.lab, s.C, s.M, s.T, s.S, s.raw, Number(s.sc).toFixed(2), Number(s.p).toFixed(2)].forEach((v, i) => {
         x.textAlign = 'center'
         if (i === 0) { x.textAlign = 'left'; x.font = F(700, 19); x.fillStyle = ri === 3 ? INK : '#b94d05'; x.fillText(String(v), cx + 16, cy) }
         else if (i === 5) { x.font = F(800, 21); x.fillStyle = INK; x.fillText(String(v), cx + cw[i] / 2, cy) }
-        else if (i === 6) { x.font = F(700, 20); x.fillStyle = ACC; x.fillText(String(v), cx + cw[i] / 2, cy) }
+        else if (i === 6) { x.font = F(700, 20); x.fillStyle = NAVY; x.fillText(String(v), cx + cw[i] / 2, cy) }
+        else if (i === 7) { x.font = F(700, 20); x.fillStyle = ACC; x.fillText(String(v), cx + cw[i] / 2, cy) }
         else { x.font = F(400, 19); x.fillStyle = '#333b52'; x.fillText(String(v), cx + cw[i] / 2, cy) }
         cx += cw[i]
       })
