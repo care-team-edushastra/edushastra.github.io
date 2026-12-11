@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAT 2026 Score Card Predictor</title>
+<style>
+/* Theme tokens: swap these to re-skin both the page and the downloaded image */
+:root{--navy:#12285a;--navy2:#1d3d86;--accent:#f47b20;--accent2:#ffe9d6;--ink:#1b2236;--mute:#5b6478;--bg:#f5f7fc;--card:#fff;--line:#d9dfec;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-l]){--bg:#0d1630;--card:#16234a;--ink:#eef1fa;--mute:#a9b3cf;--line:#2b3a6b;--accent2:#3a2a1c}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--navy);color:#fff;padding:22px 20px;border-bottom:5px solid var(--accent)}
+header h1{margin:0;font-size:1.5rem;font-weight:700}
+header p{margin:4px 0 0;color:#c9d4f2;font-size:.95rem;max-width:70ch}
+main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel h2{margin:0 0 12px;font-size:1.05rem;color:var(--navy2)}
+@media (prefers-color-scheme:dark){.panel h2{color:#ffb77d}}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 3px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--card);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.sec{border-top:1px dashed var(--line);margin-top:12px;padding-top:6px}
+.sec b{font-size:.92rem}
+.sec small{color:var(--mute)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 label{margin-top:4px;font-size:.78rem}
+input[type=range]{padding:0;height:22px;accent-color:var(--accent)}
+.kr{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);margin-top:8px}
+.kr b{color:var(--ink);font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:7px;border:2px solid var(--accent);cursor:pointer;background:var(--accent);color:#fff}
+button.alt{background:transparent;color:var(--accent)}
+button:hover{filter:brightness(1.06)}
+#err{color:var(--err);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.cv{width:100%;overflow-x:auto}
+canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+.note{font-size:.82rem;color:var(--mute);margin-top:12px;max-width:80ch}
+details{margin-top:14px;font-size:.88rem}
+summary{cursor:pointer;color:var(--navy2);font-weight:600}
+@media (prefers-color-scheme:dark){summary{color:#ffb77d}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CAT 2026 score card predictor</h1>
+  <p>Enter your attempts, pick your slot, and get an expected percentile on a shareable score card.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Inputs">
+    <h2>Your attempt</h2>
+    <label for="name">Name (optional)</label><input id="name" placeholder="Candidate name" maxlength="28">
+    <label for="logo">Logo or image (optional)</label><input id="logo" type="file" accept="image/*">
+    <label for="slot">Slot</label><select id="slot"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3" selected>Slot 3</option></select>
+    <div class="sec"><b>VARC</b> <small>24 questions · max 72</small>
+      <div class="g3"><div><label for="vc">Correct MCQ</label><input id="vc" type="number" min="0" value="9"></div><div><label for="vm">Wrong MCQ</label><input id="vm" type="number" min="0" value="5"></div><div><label for="vt">Correct TITA</label><input id="vt" type="number" min="0" value="6"></div></div><small id="rawv"></small></div>
+    <div class="sec"><b>DILR</b> <small>22 questions · max 66</small>
+      <div class="g3"><div><label for="dc">Correct MCQ</label><input id="dc" type="number" min="0" value="7"></div><div><label for="dm">Wrong MCQ</label><input id="dm" type="number" min="0" value="1"></div><div><label for="dt">Correct TITA</label><input id="dt" type="number" min="0" value="6"></div></div><small id="rawd"></small></div>
+    <div class="sec"><b>Quant (QA)</b> <small>22 questions · max 66</small>
+      <div class="g3"><div><label for="qc">Correct MCQ</label><input id="qc" type="number" min="0" value="10"></div><div><label for="qm">Wrong MCQ</label><input id="qm" type="number" min="0" value="0"></div><div><label for="qt">Correct TITA</label><input id="qt" type="number" min="0" value="5"></div></div><small id="rawq"></small></div>
+    <div class="sec"><b>Apex batch promo</b> <small>shown below the table</small>
+      <label for="pimg">Promo image (optional)</label><input id="pimg" type="file" accept="image/*">
+      <label for="pt">Headline</label><input id="pt" maxlength="30" value="Edushastra Apex Batches">
+      <label for="ps">Sub-line</label><input id="ps" maxlength="42" value="CAT 2027 · Live classes · Offline · Hybrid">
+      <label for="pd">Offer line</label><input id="pd" maxlength="36" value="+99%ile Apex-25 Batches">
+      <div class="g2"><div><label for="pp">Enroll price</label><input id="pp" value="₹9,999"></div><div><label for="pm">Others pay</label><input id="pm" value="₹19,999"></div></div>
+    </div>
+    <details class="sec" id="photoCtl"><summary>Phone-photo look (angle, blur, glare)</summary>
+      <div class="kr"><span>Tilt (°)</span><b id="kTiltv">-1.7</b></div><input id="kTilt" type="range" min="-6" max="6" step="0.1" value="-1.7">
+      <div class="kr"><span>Zoom</span><b id="kZoomv">1.07</b></div><input id="kZoom" type="range" min="1" max="1.25" step="0.01" value="1.07">
+      <div class="kr"><span>Perspective (%)</span><b id="kPerspv">10</b></div><input id="kPersp" type="range" min="0" max="25" step="1" value="10">
+      <div class="kr"><span>Sideways lean</span><b id="kLeanv">40</b></div><input id="kLean" type="range" min="-100" max="100" step="1" value="40">
+      <div class="kr"><span>Blur (px)</span><b id="kBlurv">0.7</b></div><input id="kBlur" type="range" min="0" max="3" step="0.1" value="0.7">
+      <div class="kr"><span>Glare strength (%)</span><b id="kGlarev">22</b></div><input id="kGlare" type="range" min="0" max="60" step="1" value="22">
+      <div class="kr"><span>Glare position left→right</span><b id="kGXv">78</b></div><input id="kGX" type="range" min="0" max="100" step="1" value="78">
+      <div class="kr"><span>Glare position top→bottom</span><b id="kGYv">18</b></div><input id="kGY" type="range" min="0" max="100" step="1" value="18">
+      <div class="kr"><span>Grain / noise</span><b id="kGrainv">22</b></div><input id="kGrain" type="range" min="0" max="50" step="1" value="22">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink)"><input id="kRand" type="checkbox" style="width:auto"> Random angle every download</label>
+      <div class="row" style="margin-top:10px"><button class="alt" id="kPrev" type="button">Preview photo</button><button class="alt" id="kReset" type="button">Reset look</button></div>
+    </details>
+    <div id="err" role="alert"></div>
+    <div class="row">
+      <button id="gen">Generate score card</button>
+      <button class="alt" id="rnd" type="button">Random score</button>
+      <button class="alt" id="dl" type="button">Download PNG</button>
+      <button class="alt" id="dlp" type="button">Download phone-photo JPG</button>
+    </div>
+    <details><summary>How the prediction works</summary>
+      <p><b>Raw score:</b> 3 × (correct MCQ + correct TITA) − 1 × wrong MCQ. Wrong TITA costs nothing, so it is not entered.</p>
+      <p><b>Scaled score:</b> an estimate, A × raw + B, with A and B fitted to sample score cards for each slot and section. It is not IIM’s official normalisation, and Slot 3 is the least certain.</p>
+      <p><b>Percentile:</b> your raw marks are ranked within your slot against about 71,700 students’ section marks, then adjusted to match sample score cards from coaching predictors. Overall uses your total raw marks.</p>
+      <p>These are estimates, not official CAT percentiles. They are least certain for very high marks and for low marks in Slots 1 and 2.</p>
+    </details>
+  </section>
+  <section class="panel" aria-label="Score card">
+    <h2>Score card</h2>
+    <div class="cv"><canvas id="cv" width="2160" height="1760" aria-label="Predicted CAT 2026 score card"></canvas></div>
+    <img id="photoPrev" alt="Phone-photo preview" style="display:none;width:100%;margin-top:14px;border-radius:8px;border:1px solid var(--line)">
+  </section>
+</main>
+<script>
+const NAVY="#12285a",NAVY2="#1d3d86",ACC="#f47b20",TINT="#fdf1e6",INK="#1b2236";
+const Q={v:24,d:22,q:22};
+// scaled = A × raw + B, per section and slot (estimate, fitted to sample score cards)
+const SA={v:[.9391,1.0269,1.0316],d:[.9494,1.2368,1.012],q:[1.0264,1.0244,.975]};
+const SB={v:[4.441,-.495,-3.147],d:[1.253,-2.011,-1.572],q:[.974,1.165,-1.42]};
+const scaledOf=(k,raw,slot)=>SA[k][slot-1]*raw+SB[k][slot-1];
+/* ===== PERCENTILE ENGINE START ===== */
+// One percentile per whole raw mark, per slot, starting at the lowest possible mark.
+// Built from ~71,700 students' marks and calibrated to sample score cards.
+const MINS={v:-18,d:-15,q:-15,o:-48};
+const PCT={"1":{"v":[0.01,0.01,0.01,0.01,0.01,0.03,0.05,0.11,0.24,0.4,0.62,0.96,1.69,2.78,4.08,5.69,9.68,16.58,22.06,23.23,24.72,32.25,39.62,44.57,49.7,54.79,58.46,61.78,65.43,69.04,72.09,74.78,78.16,81.59,84.2,85.81,87.52,89.21,90.56,91.67,92.86,94.07,94.98,95.68,96.26,96.83,97.27,97.62,98.02,98.36,98.57,98.72,98.92,99.11,99.24,99.35,99.46,99.56,99.61,99.67,99.74,99.79,99.82,99.86,99.89,99.91,99.92,99.94,99.96,99.96,99.97,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"d":[0.01,0.01,0.01,0.01,0.04,0.09,0.13,0.19,0.41,0.78,1.24,2.25,4.1,6.44,13.15,21.96,23.76,30.04,40.19,47.14,54.06,58.97,63.26,67.4,71.23,74.4,78.29,82.54,84.97,86.71,88.96,90.66,91.93,93.49,94.61,95.46,96.31,96.84,97.25,97.83,98.18,98.39,98.7,98.91,99.04,99.24,99.39,99.46,99.58,99.67,99.71,99.76,99.8,99.83,99.87,99.89,99.9,99.92,99.94,99.94,99.95,99.96,99.96,99.97,99.97,99.97,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"q":[0.01,0.03,0.07,0.11,0.18,0.36,0.6,0.85,1.3,2.21,3.41,4.98,7.68,14.7,22.01,23.69,28.76,37.84,45.57,50.9,55.21,59.84,63.63,66.86,70.6,73.58,76.4,80.32,83.31,84.95,86.97,88.46,89.56,91.14,92.32,93.2,94.43,95.3,95.88,96.59,97.12,97.46,97.94,98.24,98.42,98.68,98.87,99.01,99.19,99.3,99.38,99.51,99.59,99.63,99.7,99.75,99.79,99.83,99.86,99.88,99.9,99.91,99.92,99.94,99.95,99.96,99.96,99.97,99.97,99.98,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"o":[0.13,0.14,0.14,0.15,0.16,0.16,0.17,0.18,0.18,0.19,0.2,0.2,0.21,0.22,0.22,0.23,0.24,0.24,0.26,0.27,0.27,0.28,0.29,0.29,0.31,0.33,0.33,0.35,0.37,0.39,0.43,0.47,0.52,0.59,0.66,0.72,0.82,0.94,1.11,1.32,1.6,2.02,2.52,3.04,3.67,4.42,5.26,6.2,7.54,10.55,14.03,17.72,21.59,22.74,23.34,23.95,24.62,25.57,29.12,32.81,36.36,39.86,42.84,45.22,47.63,50.05,52.46,54.67,56.39,58.04,59.76,61.57,63.31,64.98,66.58,68.08,69.48,70.83,72.13,73.51,74.86,76.22,77.83,79.38,80.65,81.91,83.19,84.5,85.54,86.3,86.99,87.65,88.28,88.87,89.41,89.94,90.54,91.18,91.8,92.39,92.95,93.51,94.08,94.6,95.08,95.39,95.69,95.95,96.2,96.33,96.43,96.54,96.65,96.72,96.94,97.16,97.33,97.49,97.65,97.81,98.0,98.17,98.34,98.48,98.62,98.73,98.86,98.95,99.03,99.12,99.16,99.22,99.27,99.33,99.38,99.43,99.47,99.5,99.53,99.57,99.59,99.63,99.66,99.68,99.7,99.72,99.72,99.75,99.77,99.79,99.8,99.8,99.82,99.84,99.85,99.86,99.87,99.88,99.88,99.89,99.9,99.9,99.91,99.92,99.93,99.93,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.95,99.95,99.95,99.95,99.95,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99]},"2":{"v":[0.01,0.01,0.01,0.01,0.01,0.03,0.03,0.04,0.09,0.18,0.25,0.35,0.62,1.07,1.65,2.3,3.38,4.99,7.14,11.9,17.69,22.1,23.28,24.55,31.15,38.72,44.41,48.93,53.53,57.25,60.85,64.22,67.57,70.72,73.71,76.94,80.21,83.43,85.43,87.1,88.71,90.26,91.62,92.79,93.88,94.93,95.77,96.31,96.84,97.35,97.77,98.09,98.37,98.65,98.86,99.04,99.23,99.39,99.48,99.58,99.69,99.76,99.8,99.84,99.87,99.9,99.91,99.93,99.95,99.96,99.97,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"d":[0.01,0.01,0.01,0.01,0.03,0.07,0.1,0.13,0.28,0.61,1.06,1.75,3.13,5.24,10.0,19.53,22.83,24.45,34.24,42.8,49.13,56.25,61.07,65.43,70.95,75.28,78.88,84.19,86.97,88.8,91.29,92.99,94.09,95.76,96.63,97.13,97.93,98.39,98.57,98.95,99.22,99.31,99.5,99.64,99.7,99.78,99.83,99.85,99.89,99.92,99.92,99.94,99.95,99.95,99.97,99.97,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"q":[0.01,0.01,0.01,0.03,0.06,0.22,0.43,0.59,0.86,1.41,2.24,3.37,5.11,9.84,18.81,22.81,24.57,34.23,43.65,49.6,54.94,60.08,64.32,67.85,71.76,75.01,78.19,82.12,84.63,86.14,88.04,89.46,90.54,91.97,93.06,93.92,95.01,95.75,96.15,96.74,97.2,97.52,97.95,98.21,98.39,98.67,98.86,98.98,99.15,99.26,99.33,99.45,99.53,99.58,99.66,99.7,99.72,99.77,99.81,99.83,99.87,99.89,99.9,99.92,99.93,99.94,99.95,99.95,99.96,99.97,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"o":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.02,0.03,0.04,0.07,0.1,0.13,0.19,0.25,0.34,0.44,0.59,0.77,0.99,1.26,1.54,1.94,2.43,2.94,3.57,4.36,5.14,6.06,7.76,10.38,13.43,16.67,20.24,21.95,22.48,23.05,23.69,24.35,27.23,30.95,34.7,38.39,41.72,44.13,46.58,49.12,51.61,53.8,55.55,57.27,59.03,60.83,62.58,64.28,66.04,67.58,69.05,70.56,72.05,73.51,75.04,76.6,78.2,79.81,81.3,82.69,83.82,84.72,85.56,86.34,87.07,87.78,88.45,89.11,89.75,90.39,90.99,91.52,92.02,92.46,92.94,93.47,93.93,94.41,94.86,95.26,95.6,95.92,96.18,96.46,96.69,96.93,97.18,97.37,97.56,97.77,97.98,98.16,98.34,98.47,98.6,98.73,98.85,98.96,99.02,99.08,99.15,99.21,99.27,99.32,99.35,99.4,99.45,99.49,99.52,99.55,99.59,99.62,99.65,99.68,99.7,99.72,99.74,99.76,99.78,99.78,99.8,99.82,99.83,99.84,99.85,99.85,99.86,99.86,99.87,99.87,99.88,99.88,99.88,99.88,99.88,99.89,99.9,99.9,99.9,99.91,99.91,99.91,99.91,99.92,99.92,99.92,99.92,99.92,99.92,99.92,99.92,99.92,99.92,99.93,99.93,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.94,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.96,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99]},"3":{"v":[0.01,0.01,0.01,0.01,0.01,0.02,0.02,0.03,0.09,0.18,0.26,0.39,0.68,1.09,1.58,2.22,3.28,4.8,6.47,10.39,16.16,21.9,22.88,23.83,26.78,33.45,39.72,44.0,48.32,53.07,56.29,59.15,62.28,65.72,68.56,71.06,73.7,76.8,79.7,82.26,84.54,86.33,87.87,89.14,90.48,91.85,92.95,93.86,94.8,95.7,96.23,96.71,97.25,97.74,98.09,98.36,98.64,98.86,99.02,99.19,99.36,99.48,99.58,99.68,99.76,99.79,99.82,99.86,99.9,99.92,99.93,99.95,99.96,99.97,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"d":[0.01,0.01,0.01,0.01,0.02,0.06,0.08,0.14,0.34,0.59,0.86,1.42,2.43,4.27,8.42,16.67,22.3,24.48,35.37,42.83,49.59,56.02,60.02,63.9,68.1,71.37,74.25,78.06,81.48,84.45,86.51,88.1,89.71,91.27,92.42,93.44,94.58,95.52,96.14,96.76,97.3,97.73,98.13,98.43,98.69,98.93,99.06,99.21,99.38,99.47,99.55,99.68,99.74,99.77,99.83,99.89,99.91,99.92,99.93,99.94,99.95,99.96,99.96,99.97,99.98,99.98,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99],"q":[0.01,0.02,0.04,0.05,0.07,0.17,0.27,0.34,0.5,0.89,1.4,2.03,3.0,4.68,7.54,14.46,21.74,23.04,25.41,33.1,40.69,46.78,52.11,55.96,60.3,63.96,67.12,70.74,73.66,76.48,80.38,83.3,84.92,86.95,88.48,89.58,91.13,92.26,93.01,94.17,95.01,95.58,96.25,96.7,97.01,97.5,97.86,98.07,98.37,98.58,98.71,98.92,99.06,99.15,99.29,99.39,99.45,99.56,99.63,99.66,99.72,99.76,99.79,99.83,99.85,99.86,99.89,99.91,99.91,99.93,99.94,99.94,99.95,99.96,99.97,99.98,99.98,99.98,99.98,99.99,99.99,99.99],"o":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.02,0.04,0.05,0.06,0.08,0.1,0.11,0.13,0.18,0.23,0.29,0.38,0.49,0.63,0.83,1.04,1.33,1.71,2.11,2.6,3.13,3.74,4.54,5.39,6.3,8.32,10.9,13.61,16.49,19.74,21.9,22.42,22.94,23.51,24.11,25.27,28.25,31.33,34.61,37.88,41.25,43.51,45.71,47.82,49.98,52.17,54.2,55.72,57.29,58.89,60.38,61.85,63.35,64.87,66.49,68.12,69.53,70.93,72.29,73.63,74.95,76.17,77.59,79.16,80.66,82.1,83.55,84.63,85.69,86.48,87.04,87.57,88.04,88.53,89.02,89.46,90.05,90.6,91.16,91.73,92.23,92.71,93.17,93.63,94.1,94.52,94.88,95.26,95.62,95.93,96.22,96.46,96.68,96.88,97.08,97.28,97.48,97.63,97.77,97.92,98.06,98.21,98.37,98.52,98.64,98.75,98.84,98.93,99.01,99.08,99.19,99.27,99.31,99.35,99.4,99.42,99.45,99.5,99.54,99.56,99.59,99.63,99.65,99.68,99.7,99.72,99.74,99.76,99.77,99.79,99.8,99.82,99.83,99.84,99.85,99.86,99.87,99.88,99.88,99.89,99.89,99.9,99.91,99.92,99.92,99.92,99.93,99.93,99.93,99.93,99.93,99.94,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.95,99.96,99.96,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.97,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.98,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99]}};
+function percentile(slot,sec,marks){
+  const a=PCT[slot][sec];
+  return a[Math.max(0,Math.min(a.length-1,Math.round(marks)-MINS[sec]))];
+}
+/* ===== PERCENTILE ENGINE END ===== */
+const $=id=>document.getElementById(id), n=id=>Math.max(0,parseInt($(id).value)||0);
+function compute(){
+  const slot=+$("slot").value, out={secs:[],err:""};
+  const keys=[["v","VARC","vc","vm","vt"],["d","DILR","dc","dm","dt"],["q","QA","qc","qm","qt"]];
+  let tot={c:0,m:0,t:0,s:0,raw:0,sc:0};
+  for(const[k,lab,c,m,t]of keys){
+    let C=n(c),M=n(m),T=n(t);
+    if(C+M+T>Q[k]){out.err=`${lab}: correct + wrong can’t exceed ${Q[k]} questions.`;return out;}
+    const raw=3*(C+T)-M, p=percentile(slot,k,raw);
+    const row={lab,C,M,T,S:Q[k]-C-M-T,raw,sc:scaledOf(k,raw,slot),p};
+    out.secs.push(row);tot.c+=C;tot.m+=M;tot.t+=T;tot.s+=row.S;tot.raw+=raw;tot.sc+=row.sc;
+  }
+  out.all={lab:"Overall",C:tot.c,M:tot.m,T:tot.t,S:tot.s,raw:tot.raw,sc:tot.sc,p:percentile(slot,"o",tot.raw)};
+  out.slot=slot;return out;
+}
+let logoImg=null,promoImg=null;
+function draw(r,ex){
+  const cv=$("cv"),x=cv.getContext("2d");x.setTransform(2,0,0,2,0,0);
+  const W=1080,H=880;x.clearRect(0,0,W,H);x.fillStyle="#fff6ec";x.fillRect(0,0,W,H);
+  x.textBaseline="alphabetic";x.textAlign="left";const F=(w,s)=>`${w} ${s}px "Segoe UI",Arial,sans-serif`;
+  // title
+  x.font=F(700,34);let t1="You scored ",t3=" marks in CAT 2026.",t2=String(r.all.raw);
+  x.fillStyle=INK;x.fillText(t1,20,72);let w1=x.measureText(t1).width;
+  x.fillStyle=NAVY;x.fillText(t2,20+w1,72);let w2=x.measureText(t2).width;
+  x.fillStyle=INK;x.fillText(t3,20+w1+w2,72);
+  // brand
+  x.textAlign="right";x.fillStyle=NAVY;x.font=F(800,32);x.fillText("EduShastra",993,46);x.fillText("Score Predictor",1060,76);
+  x.fillStyle="#fff";x.fillRect(850,84,210,4);
+  // image slot (left of the brand name): uploaded image, or a dashed placeholder that is left out of the PNG export
+  const LX=735,LY=14,LS=72;
+  if(logoImg){const sc=Math.min(LS/logoImg.width,LS/logoImg.height),iw=logoImg.width*sc,ih=logoImg.height*sc;
+    x.drawImage(logoImg,LX+(LS-iw)/2,LY+(LS-ih)/2,iw,ih);}
+  else if(!ex){x.save();x.fillStyle="rgba(255,255,255,.25)";x.fillRect(LX,LY,LS,LS);x.strokeStyle="#fff";x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(LX,LY,LS,LS);
+    x.setLineDash([]);x.fillStyle="#fff";x.font=F(600,14);x.textAlign="center";x.fillText("Your image",LX+LS/2,LY+LS/2+5);x.restore();}x.textAlign="left";
+  // identity
+  const nm=$("name").value.trim()||"Candidate";
+  const dots=(x1,x2,y)=>{x.save();x.strokeStyle="rgba(18,40,90,.55)";x.setLineDash([2,3]);x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.stroke();x.restore();};
+  x.font=F(400,21);x.fillStyle=INK;x.fillText("Name of the candidate:",20,140);
+  // blur the name: render small, then scale up with smoothing (works in every browser)
+  const k=7,ow=Math.ceil(520/k),oh=Math.ceil(40/k),oc=document.createElement("canvas");oc.width=ow;oc.height=oh;
+  const ox=oc.getContext("2d");ox.fillStyle=INK;ox.font=`600 ${21/k}px "Segoe UI",Arial,sans-serif`;ox.textBaseline="alphabetic";ox.fillText(nm,0,27/k);
+  x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(oc,0,0,ow,oh,262,112,ow*k,oh*k);x.restore();
+  dots(262,1060,150);
+  x.font=F(400,21);x.fillStyle=INK;x.fillText("Slot:",20,198);x.font=F(700,23);x.fillText(String(r.slot),70,198);dots(60,120,208);
+  // table
+  const X=20,Y=250,TW=1040,cols=[.10,.12,.11,.13,.09,.11,.14,.20],cw=cols.map(c=>c*TW);
+  const heads=["SECTION","CORRECT MCQ","WRONG MCQ","CORRECT TITA","SKIPPED","RAW SCORE","SCALED SCORE","EXPECTED %ILE"];
+  const rows=[...r.secs,r.all],HH=48,RH=60,TH=HH+RH*4;
+  x.fillStyle="#fff";x.fillRect(X,Y,TW,TH);x.fillStyle="#e8650a";x.fillRect(X,Y,TW,HH);
+  x.fillStyle=TINT;x.fillRect(X,Y+HH+RH*3,TW,RH);
+  // watermark
+  x.save();x.beginPath();x.rect(X,Y+HH,TW,RH*4);x.clip();x.globalAlpha=.13;x.fillStyle=ACC;x.font=F(700,34);
+  for(let yy=Y+HH+40;yy<Y+TH+60;yy+=110)for(let xx=X-30+((yy/110|0)%2)*140;xx<X+TW;xx+=300){x.save();x.translate(xx,yy);x.rotate(-.35);x.fillText("Edushastra",0,0);x.restore();}
+  x.restore();
+  // grid
+  x.strokeStyle="#c4cbdc";x.lineWidth=1;
+  let cx=X;for(let i=0;i<=cw.length;i++){if(i>0&&i<cw.length){x.beginPath();x.moveTo(cx,Y+HH);x.lineTo(cx,Y+TH);x.stroke();}cx+=cw[i]||0;}
+  for(let i=0;i<=4;i++){x.beginPath();x.moveTo(X,Y+HH+RH*i);x.lineTo(X+TW,Y+HH+RH*i);x.stroke();}
+  x.strokeStyle="#b94d05";x.lineWidth=2;x.strokeRect(X,Y,TW,TH);
+  // header text
+  x.fillStyle="#fff";x.font=F(700,14);x.textAlign="center";cx=X;
+  heads.forEach((h,i)=>{x.fillText(h,cx+cw[i]/2,Y+30);cx+=cw[i];});
+  // body
+  rows.forEach((s,ri)=>{
+    const cy=Y+HH+RH*ri+RH/2+7,last=ri===3;cx=X;
+    const vals=[s.lab,s.C,s.M,s.T,s.S,s.raw,s.sc.toFixed(2),s.p.toFixed(2)];
+    vals.forEach((v,i)=>{
+      x.textAlign="center";
+      if(i===0){x.textAlign="left";x.font=F(700,19);x.fillStyle=last?INK:"#b94d05";x.fillText(String(v),cx+16,cy);}
+      else if(i===5){x.font=F(800,21);x.fillStyle=INK;x.fillText(String(v),cx+cw[i]/2,cy);}
+      else if(i===6){x.font=F(700,20);x.fillStyle=NAVY;x.fillText(String(v),cx+cw[i]/2,cy);}
+      else if(i===7){x.font=F(700,20);x.fillStyle=ACC;x.fillText(String(v),cx+cw[i]/2,cy);}
+      else{x.font=F(400,19);x.fillStyle="#333b52";x.fillText(String(v),cx+cw[i]/2,cy);}
+      cx+=cw[i];
+    });
+  });
+  // promo section: Apex batches
+  const PY=568,PH=292,IW=440,IH=Math.round(IW*9/20),IX=X+TW-IW-20,IY=PY+Math.round((PH-IH)/2); // image box is 20:9
+  const maxTW=IX-(X+32)-20, fit=(t,wt,sz)=>{let z=sz;x.font=F(wt,z);while(z>14&&x.measureText(t).width>maxTW){z--;x.font=F(wt,z);}};
+  const pg=x.createLinearGradient(X,PY,X+TW,PY);pg.addColorStop(0,NAVY);pg.addColorStop(1,NAVY2);
+  x.fillStyle=pg;x.beginPath();x.roundRect(X,PY,TW,PH,16);x.fill();
+  x.textAlign="left";
+  const T1=$("pt").value.trim()||"Edushastra Apex Batches";x.fillStyle="#fff";fit(T1,800,38);x.fillText(T1,X+32,PY+64);
+  const T2=$("ps").value.trim()||"CAT 2027";x.fillStyle="#ffb77d";fit(T2,700,22);x.fillText(T2,X+32,PY+100);
+  const T3=$("pd").value.trim()||"Kudos! Claim a discount";x.fillStyle="#fff";fit(T3,600,24);x.fillText(T3,X+32,PY+152);
+  const bt="Apply Now";
+  x.font=F(700,22);const bw=x.measureText(bt).width+48;
+  x.fillStyle=ACC;x.beginPath();x.roundRect(X+32,PY+174,bw,52,10);x.fill();
+  x.fillStyle="#fff";x.textAlign="center";x.fillText(bt,X+32+bw/2,PY+208);
+  x.textAlign="left";x.fillStyle="#c9d4f2";x.font=F(400,17);
+  x.fillText("Enrollment via Entrance Test",X+32,PY+256);
+  // promo image (cover-fit, rounded); dashed placeholder is left out of the export
+  x.save();x.beginPath();x.roundRect(IX,IY,IW,IH,12);x.clip();
+  if(promoImg){const sc=Math.max(IW/promoImg.width,IH/promoImg.height),iw=promoImg.width*sc,ih=promoImg.height*sc;
+    x.drawImage(promoImg,IX+(IW-iw)/2,IY+(IH-ih)/2,iw,ih);}
+  else if(!ex){x.fillStyle="rgba(255,255,255,.12)";x.fillRect(IX,IY,IW,IH);}
+  x.restore();
+  if(!promoImg&&!ex){x.save();x.strokeStyle="#fff";x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.roundRect(IX,IY,IW,IH,12);x.stroke();
+    x.setLineDash([]);x.fillStyle="#fff";x.font=F(600,16);x.textAlign="center";x.fillText("Your promo image",IX+IW/2,IY+IH/2+5);x.restore();}
+  x.textAlign="left";
+}
+function gen(ex){const r=compute();$("err").textContent=r.err;if(!r.err)draw(r,ex===true);}
+function rnd(){
+  const rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  [["v",24],["d",22],["q",22]].forEach(([k,q])=>{
+    const ct=rr(0,k==="v"?2:k==="d"?4:5);const c=rr(2,Math.min(q-2-ct,k==="v"?17:15));const rest=q-c-ct;const w=rr(0,Math.min(rest,10));
+    $(k+"c").value=c;$(k+"t").value=ct;$(k+"m").value=w;
+  });
+  $("slot").value=rr(1,3);gen();
+}
+$("gen").onclick=gen;$("rnd").onclick=()=>{rnd();live();};
+const KD={kTilt:-1.7,kZoom:1.07,kPersp:10,kLean:40,kBlur:.7,kGlare:22,kGX:78,kGY:18,kGrain:22};
+function showK(){Object.keys(KD).forEach(id=>{$(id+"v").textContent=$(id).value;});}
+function photoParams(){
+  if($("kRand").checked){
+    const r=(a,b)=>a+Math.random()*(b-a), set=(id,v)=>{$(id).value=v;};
+    set("kTilt",r(-3,3).toFixed(1));set("kZoom",r(1.06,1.12).toFixed(2));set("kPersp",Math.round(r(5,16)));
+    set("kLean",Math.round(r(-60,60)));set("kBlur",r(.4,1).toFixed(1));set("kGlare",Math.round(r(12,32)));
+    set("kGX",Math.round(r(15,85)));set("kGY",Math.round(r(10,35)));set("kGrain",Math.round(r(14,26)));
+    showK();
+  }
+  const v=id=>parseFloat($(id).value);
+  return {tilt:v("kTilt"),zoom:v("kZoom"),persp:v("kPersp")/100,lean:v("kLean"),blur:v("kBlur"),glare:v("kGlare")/100,gx:v("kGX")/100,gy:v("kGY")/100,grain:v("kGrain")};
+}
+function renderPhoto(){
+  const P=photoParams();
+  gen(true);                                   // clean card, no placeholder
+  const src=$("cv"), W=1600, H=1200;
+  const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;};
+
+  // 1) flat "screen" layer: dark desktop + card + taskbar
+  const s=mk(), sg=s.getContext("2d");
+  let bg=sg.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#101a3a");bg.addColorStop(1,"#1b2a5c");
+  sg.fillStyle=bg;sg.fillRect(0,0,W,H);
+  const cw=Math.min(1440,(H-120)*src.width/src.height), ch=cw*src.height/src.width;
+  sg.shadowColor="rgba(0,0,0,.5)";sg.shadowBlur=30;
+  sg.drawImage(src,(W-cw)/2,(H-70-ch)/2,cw,ch);
+  sg.shadowBlur=0;
+  sg.fillStyle="#141a2e";sg.fillRect(0,H-70,W,70);                 // taskbar
+  sg.fillStyle="#2a3150";sg.beginPath();sg.roundRect(640,H-58,320,46,23);sg.fill();
+  sg.fillStyle="#aab3cf";sg.font="22px Segoe UI,Arial";sg.fillText("Search",700,H-28);
+  ["#4aa3ff","#e8650a","#2fb36d","#e0b030","#c0392b"].forEach((c,i)=>{
+    sg.fillStyle=c;sg.beginPath();sg.roundRect(1010+i*60,H-55,40,40,9);sg.fill();});
+
+  // 2) photo layer: dark room, tilted screen with keystone (top narrower)
+  const o=mk(), g=o.getContext("2d");
+  g.fillStyle="#07090f";g.fillRect(0,0,W,H);
+  g.save();g.translate(W/2,H/2);g.rotate(P.tilt*Math.PI/180);g.scale(P.zoom,P.zoom);g.translate(-W/2,-H/2);
+  g.filter=`blur(${P.blur}px) contrast(1.05) brightness(1.02)`;
+  for(let y=0;y<H;y+=2){
+    const t=y/H, sc=(1-P.persp)+P.persp*t, dx=(W-W*sc)/2 + (0.5-t)*P.lean;      // keystone + slight skew
+    g.drawImage(s,0,y,W,2,dx,y,W*sc,2.5);
+  }
+  g.filter="none";g.restore();
+
+  // 3) moiré / pixel-grid lines
+  g.globalAlpha=.07;g.fillStyle="#000";
+  for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
+  g.globalAlpha=.04;
+  for(let x=0;x<W;x+=4)g.fillRect(x,0,1,H);
+  g.globalAlpha=1;
+
+  // 4) glare + vignette
+  let gl=g.createRadialGradient(W*P.gx,H*P.gy,10,W*P.gx,H*P.gy,W*.5);
+  gl.addColorStop(0,`rgba(255,255,255,${P.glare})`);gl.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=gl;g.fillRect(0,0,W,H);
+  let vg=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+
+  // 5) sensor noise
+  const id=g.getImageData(0,0,W,H), d=id.data;
+  for(let i=0;i<d.length;i+=4){const nz=(Math.random()-.5)*P.grain;d[i]+=nz;d[i+1]+=nz;d[i+2]+=nz;}
+  g.putImageData(id,0,0);
+
+  gen();                                       // restore the on-page preview
+  return o;
+}
+function photoStyle(){
+  const o=renderPhoto(), a=document.createElement("a");
+  a.download="cat-2026-score-card-photo.jpg";
+  a.href=o.toDataURL("image/jpeg",0.86);a.click();
+}
+function previewPhoto(){
+  const o=renderPhoto(), im=$("photoPrev");
+  im.src=o.toDataURL("image/jpeg",0.8);im.style.display="block";
+}
+$("dlp").onclick=photoStyle;
+$("kPrev").onclick=previewPhoto;
+$("kReset").onclick=()=>{Object.keys(KD).forEach(id=>{$(id).value=KD[id];});$("kRand").checked=false;showK();};
+document.querySelectorAll("#photoCtl input[type=range]").forEach(e=>e.addEventListener("input",showK));
+$("dl").onclick=()=>{gen(true);const a=document.createElement("a");a.download="cat-2026-score-card.png";a.href=$("cv").toDataURL("image/png");a.click();gen();};
+$("logo").addEventListener("change",e=>{const f=e.target.files[0];if(!f){logoImg=null;gen();return;}
+  const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{logoImg=im;gen();URL.revokeObjectURL(u);};im.src=u;});
+$("pimg").addEventListener("change",e=>{const f=e.target.files[0];if(!f){promoImg=null;gen();return;}
+  const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{promoImg=im;gen();URL.revokeObjectURL(u);};im.src=u;});
+document.querySelectorAll("input[type=number],select").forEach(e=>e.addEventListener("change",gen));
+["name","pt","ps","pd","pp","pm"].forEach(id=>$(id).addEventListener("input",gen));
+function live(){[["v","vc","vm","vt"],["d","dc","dm","dt"],["q","qc","qm","qt"]].forEach(([k,c,m,t])=>{
+  $("raw"+k).textContent="Raw score: "+(3*(n(c)+n(t))-n(m))+"  (3 × (correct MCQ + correct TITA) − wrong MCQ)";});}
+document.querySelectorAll("input").forEach(e=>e.addEventListener("input",live));
+live();
+gen();
+</script>
+</body>
+</html>
