@@ -1,0 +1,76 @@
+---
+/**
+ * Shared site footer. Theme-neutral: uses only the Tailwind tokens (brand / ink)
+ * from the page's tailwind.config, so it works on both the light and the teal pages.
+ *
+ * Usage:  import Footer from '../components/Footer.astro';   <Footer />
+ * Optional: <Footer catHref="https://www.edushastra.com/cat-coaching/" />
+ * Edit the arrays below once and every page updates.
+ */
+interface Props { catHref?: string }
+const { catHref = "https://www.edushastra.com/cat-2027-coaching" } = Astro.props;
+const year = new Date().getFullYear();
+
+const socials = [
+  { label: "ⓕ Facebook", href: "https://www.facebook.com/EduShastra.Philanthropy/" },
+  { label: "📸 Instagram", href: "https://www.instagram.com/edushastra/" },
+  { label: "🇮🇳 LinkedIn", href: "https://www.linkedin.com/company/edushastra" },
+  { label: "▶️ YouTube", href: "https://www.youtube.com/channel/UCjLd8GlyCosf2jD49kdUGhA" },
+];
+
+const columns = [
+  { title: "Courses", links: [
+    { label: "CAT Preparation", href: catHref },
+    { label: "GMAT Preparation", href: "https://www.edushastra.com/gmat-prep" },
+    { label: "GMCAT Preparation", href: "https://www.edushastra.com/gmat-cat-coaching" },
+    { label: "CUET Preparation", href: "https://www.edushastra.com/common-universities-entrance-test/" },
+  ]},
+  { title: "Links", links: [
+    { label: "Courses", href: "https://www.edushastra.com/courses" },
+    { label: "Why Us", href: "https://www.edushastra.com/why-us" },
+    { label: "FAQs", href: "https://www.edushastra.com/faqs/" },
+    { label: "Blog", href: "https://www.edushastra.com/blog/" },
+  ]},
+  { title: "Contact", links: [
+    { label: "011-47082205", href: "tel:01147082205" },
+    { label: "contact@edushastra.com", href: "mailto:contact@edushastra.com" },
+    { label: "View All Offices", href: "https://www.edushastra.com/contact-us/" },
+  ]},
+];
+
+const legal = [
+  { label: "Terms & Conditions", href: "https://www.edushastra.com/terms-conditions-and-policies" },
+  { label: "Privacy Policy", href: "https://www.edushastra.com/privacy-policy" },
+];
+---
+
+<footer class="border-t border-ink-100/10 bg-ink-900 pt-16 pb-8 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <div class="md:col-span-1 space-y-4">
+        <p class="font-display text-2xl font-800 text-ink-100">Edu<span class="text-brand-500">Shastra</span></p>
+        <p class="text-ink-400 text-sm leading-relaxed">Affordable Quality Education for All. For People, Not Profits. Since 2016.</p>
+        <p class="font-display font-800 text-ink-100 text-sm pt-4">Connect With Edu<span class="text-brand-500">Shastra</span>:</p>
+        <ul class="space-y-1">
+          {socials.map(s => <li><a href={s.href} class="text-ink-400 text-sm hover:text-brand-400 transition-colors">{s.label}</a></li>)}
+        </ul>
+      </div>
+
+      {columns.map(col => (
+        <div class="space-y-4">
+          <p class="font-semibold text-ink-100 text-sm">{col.title}</p>
+          <ul class="space-y-2 text-ink-400 text-sm">
+            {col.links.map(l => <li><a href={l.href} class="hover:text-brand-400 transition-colors">{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="border-t border-ink-100/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-ink-400 text-xs">
+      <p>© {year} EduShastra Education Solutions Pvt. Ltd. All rights reserved.</p>
+      <div class="flex gap-4">
+        {legal.map(l => <a href={l.href} class="hover:text-brand-400 transition-colors">{l.label}</a>)}
+      </div>
+    </div>
+  </div>
+</footer>
