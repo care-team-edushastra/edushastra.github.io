@@ -1,577 +1,727 @@
----
-// EduShastra — About Us Page (Astro)
-// Matches Contact Us design: dark bg, orange accent, glassmorphism, Syne + DM Sans
----
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About EduShastra | Affordable Quality Education & Global Services</title>
-  <meta name="description" content="EduShastra is an Education & Real Estate Group founded by IIT, IIM and Ivy League alumni. We offer world-class CAT, GMAT, CUET preparation at affordable prices, built on the philosophy of 'For People, Not Profits'." />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://www.edushastra.com/about-us-edushastra/" />
+  <title>About Us | EduShastra — Philanthropic, Reserve-Backed Test Prep</title>
 
-  <meta property="og:title" content="About EduShastra | Affordable Quality Education" />
-  <meta property="og:description" content="Founded by IIT, IIM, Ivy League alumni. 130–170% YoY growth. Zero marketing. For People, Not Profits." />
-  <meta property="og:url" content="https://www.edushastra.com/about-us-edushastra/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://www.edushastra.com/wp-content/uploads/2020/07/card-header.jpg" />
-
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <script is:inline src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            display: ['Syne', 'sans-serif'],
-            body: ['DM Sans', 'sans-serif'],
-          },
           colors: {
-            brand: {
-              50:  '#fff7ed',
-              100: '#ffedd5',
-              400: '#fb923c',
-              500: '#f97316',
-              600: '#ea6c0a',
-              700: '#c2540a',
-            },
-            ink: {
-              900: '#0d0d0d',
-              800: '#1a1a1a',
-              700: '#2d2d2d',
-              400: '#6b6b6b',
-              300: '#a3a3a3',
-              200: '#d4d4d4',
-              100: '#f5f5f5',
-            }
+            navy: '#0F294A',
+            royal: '#1D4ED8',
+            slatebg: '#F5F8FC',
+            borderlight: '#E2E8F0',
+            emeraldcheck: '#059669',
+            warmgold: '#D97706',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(15, 41, 74, 0.06), 0 2px 6px -1px rgba(15, 41, 74, 0.03)',
+            cardhover: '0 12px 28px -4px rgba(15, 41, 74, 0.10), 0 4px 10px -2px rgba(15, 41, 74, 0.04)',
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    body { font-family: 'DM Sans', sans-serif; background: #0d0d0d; color: #f5f5f5; }
-    h1,h2,h3,h4,h5,.font-display { font-family: 'Syne', sans-serif; }
-
-    /* Noise texture overlay */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-      opacity: 0.35;
+    html {
+      scroll-behavior: smooth;
     }
 
-    .hero-bg {
-      background:
-        radial-gradient(ellipse 70% 60% at 15% 50%, rgba(249,115,22,0.15) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 70% at 85% 20%, rgba(249,115,22,0.08) 0%, transparent 55%),
-        #0d0d0d;
+    /* Highlight Mode Styles (Triggered via the floating toggle pill) */
+    .diff-badge {
+      display: none;
     }
 
-    .glass {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.09);
-      backdrop-filter: blur(12px);
+    body.show-highlights .diff-badge {
+      display: inline-flex;
     }
 
-    .glass-orange {
-      background: rgba(249,115,22,0.08);
-      border: 1px solid rgba(249,115,22,0.2);
-      backdrop-filter: blur(12px);
+    body.show-highlights .diff-updated {
+      outline: 2px solid rgba(29, 78, 216, 0.35);
+      background-color: rgba(239, 246, 255, 0.65);
+      transition: all 0.25s ease;
     }
 
-    .nav-blur {
-      background: rgba(13,13,13,0.8);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+    body.show-highlights .diff-new {
+      outline: 2px solid rgba(5, 150, 105, 0.4);
+      background-color: rgba(236, 253, 245, 0.65);
+      transition: all 0.25s ease;
     }
 
-    .cta-glow:hover { box-shadow: 0 0 32px rgba(249,115,22,0.5); }
-
-    /* Reveal animation */
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .revealed { opacity: 1; transform: translateY(0); }
-
-    /* Stat counter cards */
-    .stat-card { transition: all 0.3s ease; }
-    .stat-card:hover { transform: translateY(-6px); border-color: rgba(249,115,22,0.4); box-shadow: 0 20px 60px rgba(249,115,22,0.1); }
-
-    /* Mission item */
-    .mission-card { transition: all 0.3s ease; }
-    .mission-card:hover { transform: translateY(-4px); border-color: rgba(249,115,22,0.3); }
-
-    /* Ticker animation */
-    @keyframes ticker {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+    /* Smooth card transitions */
+    .edu-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, outline 0.25s ease;
     }
-    .ticker-inner { animation: ticker 30s linear infinite; }
-    .ticker-inner:hover { animation-play-state: paused; }
-
-    /* Checkmark list */
-    .check-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      font-weight: 500;
-      color: rgba(212,212,212,0.9);
+    .edu-card:hover {
+      transform: translateY(-2px);
     }
-    .check-list li:last-child { border-bottom: none; }
-    .check-list li::before {
-      content: '✓';
-      color: #f97316;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    /* Timeline */
-    .timeline-item { position: relative; padding-left: 2rem; }
-    .timeline-item::before {
-      content: '';
-      position: absolute; left: 0; top: 6px;
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: #f97316;
-      box-shadow: 0 0 12px rgba(249,115,22,0.6);
-    }
-    .timeline-item::after {
-      content: '';
-      position: absolute; left: 4px; top: 20px;
-      width: 2px;
-      height: calc(100% - 10px);
-      background: linear-gradient(to bottom, rgba(249,115,22,0.4), transparent);
-    }
-    .timeline-item:last-child::after { display: none; }
-
-    /* Accent line */
-    .accent-line {
-      display: block;
-      width: 60px; height: 3px;
-      background: linear-gradient(90deg, #f97316, transparent);
-      border-radius: 2px;
-      margin-bottom: 1.5rem;
-    }
-
-    /* Orange number counter */
-    .big-stat { font-family: 'Syne', sans-serif; font-weight: 800; color: #f97316; line-height: 1; }
   </style>
 </head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-navy">
 
-<body class="relative overflow-x-hidden">
+  <!-- ===================================================================== -->
+  <!-- FLOATING TOGGLE PILL: "Highlight New Additions" (Off by Default)      -->
+  <!-- ===================================================================== -->
+  <div class="fixed top-20 right-4 z-50 sm:right-6">
+    <button
+      id="highlightToggleBtn"
+      type="button"
+      aria-pressed="false"
+      class="group flex items-center gap-2.5 rounded-full border border-borderlight bg-white/95 backdrop-blur-md px-3.5 py-2 text-xs sm:text-sm font-semibold text-navy shadow-lg hover:border-royal/50 hover:shadow-xl transition-all cursor-pointer"
+    >
+      <span id="toggleDot" class="inline-block h-2.5 w-2.5 rounded-full bg-slate-300 transition-colors"></span>
+      <span>Highlight New Additions</span>
+      <span id="toggleStateLabel" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500 transition-colors">OFF</span>
+    </button>
+  </div>
 
-<!-- ═══════════════════════════════════════════
-     NAVBAR
-═══════════════════════════════════════════ -->
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-blur">
-  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-    <!-- Logo -->
-    <a href="/" class="flex items-center gap-2">
-      <span class="font-display text-2xl font-800 text-white tracking-tight">Edu<span class="text-brand-500">Shastra</span></span>
-    </a>
-
-    <!-- Desktop Nav -->
-    <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-ink-200">
-      <li><a href="#courses" class="hover:text-brand-400 transition-colors">Courses</a></li>
-      <li><a href="#apex" class="hover:text-brand-400 transition-colors">Apex Batch</a></li>
-      <li><a href="#faculty" class="hover:text-brand-400 transition-colors">Faculty</a></li>
-      <li><a href="#results" class="hover:text-brand-400 transition-colors">Results</a></li>
-      <li><a href="#about" class="hover:text-brand-400 transition-colors">About</a></li>
-    </ul>
-
-    <div class="flex items-center gap-3">
-      <a href="https://edushastra-free.onrender.com/" class="hidden text-sm text-ink-200 hover:text-white transition-colors px-4 py-2">Login</a>
-      <a href="#enroll" class="hidden cta-glow bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-all duration-300">
-        Enroll Now →
+  <!-- ===================================================================== -->
+  <!-- SIMULATED SITE HEADER BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-borderlight bg-white/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Logo -->
+      <a href="https://www.edushastra.com/" target="_blank" rel="noopener" class="flex items-center gap-2.5 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-white font-display font-extrabold text-lg shadow-sm group-hover:bg-royal transition-colors">
+          E
+        </div>
+        <div class="leading-tight">
+          <span class="block font-display text-lg font-extrabold tracking-tight text-navy">EduShastra</span>
+          <span class="block text-[11px] font-semibold uppercase tracking-widest text-royal">Education</span>
+        </div>
       </a>
-      <!-- Mobile menu toggle -->
-      <button id="menuBtn" class="md:hidden text-white p-1" aria-label="Menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+        <a href="https://www.edushastra.com/" target="_blank" rel="noopener" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slatebg hover:text-navy transition-colors">Home</a>
+        <a href="#top" aria-current="page" class="rounded-lg bg-blue-50 px-3 py-2 font-semibold text-royal">About Us</a>
+        <a href="https://www.edushastra.com/cat-2027-coaching/" target="_blank" rel="noopener" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slatebg hover:text-navy transition-colors">CAT 2027 Coaching</a>
+        <a href="https://www.edushastra.com/cat-2027-coaching/" target="_blank" rel="noopener" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slatebg hover:text-navy transition-colors">Free Coaching</a>
+        <a href="https://www.edushastra.com/edushastra-results/" target="_blank" rel="noopener" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slatebg hover:text-navy transition-colors">Results</a>
+        <a href="https://www.edushastra.com/contact-us/" target="_blank" rel="noopener" class="ml-1 rounded-lg bg-navy px-4 py-2 text-white font-semibold hover:bg-royal transition-colors shadow-sm">Contact Us</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+        class="inline-flex md:hidden items-center justify-center rounded-lg border border-borderlight p-2 text-navy hover:bg-slatebg"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
     </div>
-  </div>
 
-  <!-- Mobile menu -->
-  <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 pt-2 flex flex-col gap-4 text-sm font-medium text-ink-200">
-    <a href="#courses" class="hover:text-brand-400 transition-colors">Courses</a>
-    <a href="#apex" class="hover:text-brand-400 transition-colors">Apex Batch</a>
-    <a href="#faculty" class="hover:text-brand-400 transition-colors">Faculty</a>
-    <a href="#results" class="hover:text-brand-400 transition-colors">Results</a>
-    <a href="#about" class="hover:text-brand-400 transition-colors">About</a>
-    <a href="https://edushastra-free.onrender.com/" class="hover:text-brand-400 transition-colors">Login</a>
-  </div>
-</nav>
-
-<!-- ══════════════════════════════
-     HERO
-══════════════════════════════ -->
-<section class="hero-bg relative min-h-screen flex items-center pt-20 pb-10 px-6">
-  <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-16 items-center relative z-10">
-
-    <!-- Left -->
-    <div class="space-y-6">
-      <div class="inline-flex items-center gap-2 bg-brand-500/10 border border-brand-500/30 rounded-full px-4 py-1.5 text-brand-400 text-xs font-semibold tracking-widest uppercase">
-        <span class="w-1.5 h-1.5 bg-brand-400 rounded-full animate-pulse"></span>
-        CAT 2026 · Batches Open
-      </div>
-
-      <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-800 leading-[1.05] text-white [font-variant-numeric:lining-nums]">
-        Top Rated <span class="text-brand-500">+4.9/5</span><br/>
-        Everywhere<br/></h1>
-<a href="https://www.edushastra.com/adaptive-course-path-personalized-learning/" ><h1 class="font-display text-[35px] md:text-[42px] lg:text-[48px] font-800 leading-[1.05] text-white [font-variant-numeric:lining-nums]"><span class="text-brand-500">5-Levels Percentile</span><br/>
-        Based Batches
-      </h1></a>
-
-      <!-- Guarantees row -->
-      <div class="flex flex-wrap gap-3">
-        <a href="https://www.edushastra.com/our-faculty-2/"  class="glass rounded-full px-4 py-2 text-[17px] font-medium text-white">📊 CAT 100%ilers as Faculty</a>
-        <a href="https://www.edushastra.com/ability-based-model/"  class="glass rounded-full px-4 py-2 text-[17px] font-medium text-white">✅ Ability Based Model - Lifetime Validity</a>
-        <a href="https://www.edushastra.com/money-back-promise/"  class="glass rounded-full px-4 py-2 text-[17px] font-medium text-white">🎯 +99%ile or Fee Refund Promise</a>
-      </div>
-
-      <p class="text-lg text-ink-200 max-w-xl leading-relaxed">
-        EduShastra's proprietary Entrance Mapping Test segments you into one of five ability-based percentile groups. Every student gets a custom curriculum, pace, and panel of dedicated teachers — not a one-size lecture.
-      </p>
-      
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-borderlight bg-white px-4 py-3 space-y-1 text-sm font-medium">
+      <a href="https://www.edushastra.com/" target="_blank" rel="noopener" class="block rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slatebg">Home</a>
+      <a href="#top" class="block rounded-lg bg-blue-50 px-3 py-2.5 font-semibold text-royal">About Us</a>
+      <a href="https://www.edushastra.com/cat-2027-coaching/" target="_blank" rel="noopener" class="block rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slatebg">CAT 2027 Coaching</a>
+      <a href="https://www.edushastra.com/cat-2027-coaching/" target="_blank" rel="noopener" class="block rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slatebg">Free Coaching</a>
+      <a href="https://www.edushastra.com/edushastra-results/" target="_blank" rel="noopener" class="block rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slatebg">Results</a>
+      <a href="https://www.edushastra.com/contact-us/" target="_blank" rel="noopener" class="block rounded-lg bg-navy px-3 py-2.5 text-center font-semibold text-white">Contact Us</a>
     </div>
+  </header>
 
-    <!-- Right: Exam overview card -->
-    
-<div class="relative -top-[10px]">
-      <div class="relative rounded-3xl overflow-hidden border border-white/10">
-        <img
-          src="https://www.edushastra.com/wp-content/uploads/2026/03/Apex-final-e1774841680687.webp"
-          alt="EduShastra Apex Batch – Elite Test Prep"
-          class="w-full object-cover rounded-3xl"
-          loading="eager"
-          fetchpriority="high"
-        />  
-    </div>
+  <main id="top">
+    <!-- ===================================================================== -->
+    <!-- 1. HERO SECTION ("About Us")                                          -->
+    <!-- ===================================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-slatebg via-white to-white pt-14 pb-12 sm:pt-20 sm:pb-16 border-b border-borderlight">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center">
+        <!-- Main H1 -->
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy">
+          About Us
+        </h1>
 
-      <!-- Batch starts badge -->
-      <div class="glass-orange rounded-2xl p-5 flex items-center gap-5">
-        <div class="w-12 h-12 bg-brand-500/20 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">📅</div>
+        <!-- 5 Trust Pill Badges -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50/90 px-4 py-2 text-xs sm:text-sm font-semibold text-amber-900 shadow-sm">
+            <span class="text-warmgold" aria-hidden="true">⭐</span>
+            Top Rated +4.9/5 Everywhere
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-4 py-2 text-xs sm:text-sm font-semibold text-navy shadow-sm">
+            <span aria-hidden="true">📊</span>
+            5-Levels Percentile Based Batches
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-4 py-2 text-xs sm:text-sm font-semibold text-navy shadow-sm">
+            <span aria-hidden="true">🎯</span>
+            CAT/GMAT 100%ilers as Faculty
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-4 py-2 text-xs sm:text-sm font-semibold text-navy shadow-sm">
+            <span aria-hidden="true">🔄</span>
+            Ability Based Model – Lifetime Validity
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-900 shadow-sm">
+            <span aria-hidden="true">🛡️</span>
+            +99%ile or Fee Refund Promise
+          </span>
+        </div>
+
+        <!-- Highlight Stats Strip -->
+        <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-borderlight bg-white px-5 py-3 text-xs sm:text-sm font-semibold text-navy shadow-card diff-updated">
+          <span class="diff-badge items-center rounded-full bg-royal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Updated</span>
+          <span>6.8 Lakh+ (680K+) Social Followers</span>
+          <span class="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
+          <span>4.24 Lakh+ YouTube Subscribers</span>
+          <span class="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
+          <span>100% Direct COCO Network</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. TAGLINE & IDENTITY SECTION                                         -->
+    <!-- ===================================================================== -->
+    <section class="py-14 sm:py-16 bg-white">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+        <div class="rounded-3xl border border-borderlight bg-slatebg/60 p-8 sm:p-10 shadow-card diff-updated">
+          <div class="mb-3 flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-navy px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+              Think Big • Innovate • Scale Up • Disrupt
+            </span>
+            <span class="diff-badge items-center rounded-full bg-royal px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Updated</span>
+          </div>
+
+          <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-navy">
+            Redefining the Industry Standard
+          </h2>
+
+          <p class="mt-5 text-base sm:text-lg leading-relaxed text-slate-700">
+            Founded by alumni from IIT, IIM, and Ivy League institutions, EduShastra is a rapidly expanding, self-funded educational force built on a philanthropic, reserve-backed <strong class="font-semibold text-navy">No-Profit / Break-Even philosophy</strong>—putting academic purpose permanently ahead of commercial margins. We are transforming from a premier Test Prep leader into a <strong class="font-bold text-royal">COMPREHENSIVE, HOLISTIC EDUCATION COMPANY</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. GROWTH, BREAK-EVEN MANDATE & K-FACTOR (2-Column Balanced Grid)     -->
+    <!-- ===================================================================== -->
+    <section class="py-12 sm:py-16 bg-slatebg border-y border-borderlight">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+
+          <!-- Left Card: Growth, Break-Even Mandate & The K-Factor -->
+          <article class="edu-card flex flex-col justify-between rounded-2xl border border-borderlight bg-white p-7 sm:p-9 shadow-card hover:shadow-cardhover diff-updated">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-royal">Financial &amp; Social Momentum</span>
+                <span class="diff-badge items-center rounded-full bg-royal px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Updated</span>
+              </div>
+
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy leading-snug">
+                Unprecedented Growth, Break-Even Mandate &amp; The K-Factor
+              </h2>
+
+              <div class="mt-5 space-y-4 text-sm sm:text-base leading-relaxed text-slate-600">
+                <p>
+                  Since our inaugural year with <strong class="font-semibold text-navy">₹1.85 CR in revenue</strong>, we have maintained an aggressive <strong class="font-semibold text-navy">130–170% YoY growth trajectory</strong>. In FY 2023–2026, we leveraged this financial strength to honor our philanthropic roots by providing our entire curriculum completely free of charge.
+                </p>
+                <p>
+                  Extending that commitment into the 2027 admissions cycle, EduShastra operates on a deliberate <strong class="font-semibold text-navy">Multi-Year No-Profit / Break-Even Mandate</strong>. Rather than targeting commercial profits or investor payouts, we cap our financial goal at break-even and deploy our own internal capital reserves whenever needed to subsidize 100th-percentile faculty, company-owned centers, and free student access.
+                </p>
+                <p>
+                  This deliberate strategic move catalyzed a viral growth loop—<strong class="font-semibold text-navy">The K-Factor</strong>—solidifying our position as a dominant market leader in brand equity and trust:
+                </p>
+              </div>
+            </div>
+
+            <ul class="mt-6 pt-6 border-t border-borderlight space-y-3 text-sm sm:text-base font-semibold text-navy">
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                <span>6.8 Lakh+ (680K+) Social Media Followers</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                <span>4.24 Lakh+ YouTube Subscribers</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                <span>Exponential Social Impact &amp; 4.9/5 Student Rating</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Right Card: Our Unique Business Strategy -->
+          <article class="edu-card flex flex-col justify-between rounded-2xl border border-borderlight bg-white p-7 sm:p-9 shadow-card hover:shadow-cardhover diff-updated">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-royal">Operating Philosophy</span>
+                <span class="diff-badge items-center rounded-full bg-royal px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Updated</span>
+              </div>
+
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy leading-snug">
+                Our Unique Business Strategy
+              </h2>
+
+              <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
+                We operate on a distinctive model that prioritizes product excellence and organic growth over traditional marketing.
+              </p>
+
+              <ul class="mt-6 space-y-4 text-sm sm:text-base leading-relaxed text-slate-600">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                  <span>
+                    <strong class="font-semibold text-navy">Product-Centric Approach:</strong> We believe a strong product inherently requires “Zero Marketing.”
+                  </span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                  <span>
+                    <strong class="font-semibold text-navy">Financial Independence:</strong> Steady organic growth without relying on external VC funding or investor exits.
+                  </span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                  <span>
+                    <strong class="font-semibold text-navy">Lean Operations:</strong> Operating completely without a Sales &amp; Marketing Department, relying entirely on student results and product quality as our primary strength.
+                  </span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emeraldcheck text-xs font-bold">✓</span>
+                  <span>
+                    <strong class="font-semibold text-navy">Break-Even, Reserve-Backed Reinvestment:</strong> Capping financial goals at break-even and deploying internal reserves directly into 1:3 mentoring, 100% COCO centers, and a 500+ hour Free Live Hybrid Course.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SCIENTIFIC PEDAGOGY & WRITTEN ACCOUNTABILITY (4-Card Grid)         -->
+    <!-- ===================================================================== -->
+    <section class="py-16 sm:py-20 bg-white">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <div class="mb-3 flex items-center justify-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-widest text-royal">Academic Architecture</span>
+            <span class="diff-badge items-center rounded-full bg-emeraldcheck px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">New Addition</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy">
+            Scientific Pedagogy &amp; Student Accountability
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-600">
+            Unlike one-size-fits-all commercial classrooms, every EduShastra program is engineered around diagnostic personalization and measurable outcomes.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Card 1 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-slatebg/50 p-6 shadow-card hover:shadow-cardhover diff-new">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-white font-display font-bold text-lg shadow-sm">
+              01
+            </div>
+            <h3 class="mt-5 font-display text-lg font-bold text-navy leading-snug">
+              Profile Evaluation &amp; IQ Mapping Test
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              Every student begins with a 1-on-1 Mapping Phase combining academic profile evaluation with an IQ-based Entrance Mapping Test (no prior syllabus prep needed) to diagnose innate reasoning ability.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-slatebg/50 p-6 shadow-card hover:shadow-cardhover diff-new">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal text-white font-display font-bold text-lg shadow-sm">
+              02
+            </div>
+            <h3 class="mt-5 font-display text-lg font-bold text-navy leading-snug">
+              India's Only 5-Level Percentile Batching (Series 6–10)
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              Students are segregated into five homogeneous ability Series so beginners master fundamentals while high scorers focus on exam-level speed. Weekly Evaluation Tests unlock dynamic, step-by-step upgradation from lower to higher Series, followed by teacher-reviewed adaptive testing.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-slatebg/50 p-6 shadow-card hover:shadow-cardhover diff-new">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-white font-display font-bold text-lg shadow-sm">
+              03
+            </div>
+            <h3 class="mt-5 font-display text-lg font-bold text-navy leading-snug">
+              1:3 Mentoring Ratio &amp; Lifetime Validity
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              Flagship Apex-25 batches cap enrollment at 25 students guided by 8–9 dedicated teachers (1:3 ratio) and include Ability-Based Lifetime Validity—allowing students to repeat full course cycles at zero extra fee until mastery.
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-slatebg/50 p-6 shadow-card hover:shadow-cardhover diff-new">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emeraldcheck text-white font-display font-bold text-lg shadow-sm">
+              04
+            </div>
+            <h3 class="mt-5 font-display text-lg font-bold text-navy leading-snug">
+              Score-or-Fee Refund Promise &amp; Free Support
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              Backed by a formal Money-Back Guarantee if a student completes requirements yet misses their promised percentile benchmark—plus a 500+ hour Free Live Hybrid Course and complimentary XAT, SNAP, NMAT &amp; GD/PI/WAT mentoring.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. INSTITUTIONAL SCALE & VERIFIED INFRASTRUCTURE                      -->
+    <!-- ===================================================================== -->
+    <section class="py-16 sm:py-20 bg-slatebg border-y border-borderlight">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <span class="text-xs font-bold uppercase tracking-widest text-royal">National Footprint &amp; Verification</span>
+          <h2 class="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy">
+            Institutional Scale &amp; Verified Infrastructure
+          </h2>
+        </div>
+
+        <!-- 2-Column Grid -->
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Left Card: 100% Direct COCO Model -->
+          <article class="edu-card rounded-2xl border border-borderlight bg-white p-7 sm:p-9 shadow-card hover:shadow-cardhover diff-updated">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-royal font-bold">
+                🏛️
+              </div>
+              <span class="diff-badge items-center rounded-full bg-royal px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Updated</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">
+              100% Direct COCO Model
+            </h3>
+            <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
+              Rejecting the unstable franchise model, EduShastra operates a <strong class="font-semibold text-navy">100% Company-Owned, Company-Operated (COCO)</strong> network of <strong class="font-semibold text-navy">17+ operational physical centers</strong>—actively scaling to over <strong class="font-semibold text-navy">40 physical Knowledge Houses nationwide</strong>. Backed by EduShastra's self-funded real estate and infrastructural base, this ensures direct corporate accountability, uniform educational delivery, and zero commercial compromises across all regional zones.
+            </p>
+          </article>
+
+          <!-- Right Card: Digital Dominance & Audited Proof -->
+          <article class="edu-card rounded-2xl border border-borderlight bg-white p-7 sm:p-9 shadow-card hover:shadow-cardhover diff-updated">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emeraldcheck font-bold">
+                ✅
+              </div>
+              <span class="diff-badge items-center rounded-full bg-royal px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Updated</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">
+              Digital Dominance &amp; Audited Proof
+            </h3>
+            <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
+              Our national footprint sustains a massive <strong class="font-semibold text-navy">6.8 Lakh+ (680,000+) digital community</strong> and over <strong class="font-semibold text-navy">4.24 Lakh+ YouTube subscribers</strong>. Maintaining a strict <strong class="font-semibold text-navy">99.95%+ institutional topper celebration standard</strong> (including 23 IIM Ahmedabad admits in 2025, Chanchal Singh at CAT 99.99%ile / GMAT FE 755, and Deepika Malhotra at CAT 99.98%ile / GMAT FE 775), our platforms host the maximum number of verified topper video proofs and LinkedIn-audited student outcomes in the industry.
+            </p>
+          </article>
+        </div>
+
+        <!-- Compact Sub-Card: Third-Party Audited Academic Leadership -->
+        <div class="mt-8 rounded-2xl border border-borderlight bg-white p-6 sm:p-8 shadow-card diff-new">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-borderlight">
+            <div>
+              <h3 class="font-display text-xl font-extrabold text-navy">
+                Third-Party Audited Academic Leadership
+              </h3>
+              <p class="mt-1 text-xs sm:text-sm text-slate-500">
+                Mentors with independently verified academic and 100th-percentile competitive exam credentials
+              </p>
+            </div>
+            <span class="diff-badge items-center rounded-full bg-emeraldcheck px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">New Addition</span>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Mentor 1 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Manohar Lal Parashar</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Academic Architect</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                IIM-A, IIT-K &amp; UChicago Booth; Rtd. Director DST / Deputy Secretary, Govt. of India
+              </p>
+            </div>
+
+            <!-- Mentor 2 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Vipul Parashar</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Founder &amp; Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                HBS, CAT 99.99%ile, GMAT 780
+              </p>
+            </div>
+
+            <!-- Mentor 3 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Deepak Jain</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                IIT/IIM, CAT 100%iler, GMAT 790, Rtd. IAS Officer
+              </p>
+            </div>
+
+            <!-- Mentor 4 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Pawan Shahi</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                CAT Topper, GMAT FE 765 – 100%ile
+              </p>
+            </div>
+
+            <!-- Mentor 5 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Dr. Kushal Bhardwaj</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Ph.D. DU, CAT 99.98%ile+, GMAT 780
+              </p>
+            </div>
+
+            <!-- Mentor 6 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Vibha Malhotra</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                CAT QA 100%iler, GMAT FE 745
+              </p>
+            </div>
+
+            <!-- Mentor 7 -->
+            <div class="rounded-xl border border-borderlight bg-slatebg/60 p-4">
+              <div class="font-display font-bold text-navy text-sm">Ayush Matcha</div>
+              <div class="text-xs font-semibold text-royal mt-0.5">Mentor</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                CAT Topper, IIM Udaipur
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. OUR PHILANTHROPIC MISSION (4-Card Grid — Preserving 4 Pillars)     -->
+    <!-- ===================================================================== -->
+    <section class="py-16 sm:py-20 bg-white">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <span class="text-xs font-bold uppercase tracking-widest text-royal">Core Values</span>
+          <h2 class="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy">
+            Our Philanthropic Mission
+          </h2>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Pillar 1 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-white p-6 shadow-card hover:shadow-cardhover diff-updated">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-royal text-lg">🎓</span>
+              <span class="diff-badge items-center rounded-full bg-royal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Updated</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-navy">
+              Affordable Quality Education
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              We offer diverse educational solutions—from Test Prep and Business Courses to Special and Moral Education—at the lowest market prices, including our 500+ hour Free Live Hybrid Course.
+            </p>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-white p-6 shadow-card hover:shadow-cardhover diff-updated">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emeraldcheck text-lg">🤝</span>
+              <span class="diff-badge items-center rounded-full bg-royal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Updated</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-navy">
+              “For People, Not for Profits”
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              This is our foundational ideology. We are a people-centric organization operating on a strict No-Profit / Break-Even formula—deploying internal reserves to provide world-class education at minimal cost rather than chasing profit margins.
+            </p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-white p-6 shadow-card hover:shadow-cardhover diff-updated">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-royal text-lg">🌱</span>
+              <span class="diff-badge items-center rounded-full bg-royal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Updated</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-navy">
+              Self-Sustainability
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              We aim for complete self-sufficiency through disciplined operations and internal capital reserves, pursuing our mission without relying on external charity, debt, or venture funding.
+            </p>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div class="edu-card rounded-2xl border border-borderlight bg-white p-6 shadow-card hover:shadow-cardhover">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-warmgold text-lg">⚖️</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-navy">
+              Opposing Commercialization
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              We stand fundamentally against the profit-driven privatization of education that prioritizes the ability to pay over merit.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. BOTTOM CTA BAND                                                    -->
+    <!-- ===================================================================== -->
+    <section class="py-14 sm:py-16 bg-gradient-to-r from-navy via-[#133663] to-royal text-white">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+          Experience Philanthropic, Ability-Based Test Preparation
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-blue-100 max-w-2xl mx-auto">
+          Explore our 5-Level Percentile-Based CAT 2027 batches, review our third-party audited results, or visit your nearest 100% COCO Knowledge House.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+          <a
+            href="https://www.edushastra.com/cat-2027-coaching/"
+            target="_blank"
+            rel="noopener"
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-navy shadow-md hover:bg-blue-50 transition-colors"
+          >
+            Explore CAT 2027 Coaching
+          </a>
+          <a
+            href="https://www.edushastra.com/edushastra-results/"
+            target="_blank"
+            rel="noopener"
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/10 backdrop-blur-sm px-6 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition-colors"
+          >
+            View Audited Results
+          </a>
+          <a
+            href="https://www.edushastra.com/contact-us/"
+            target="_blank"
+            rel="noopener"
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-white/30 bg-transparent px-6 py-3.5 text-sm font-bold text-white hover:bg-white/15 transition-colors"
+          >
+            Locate Our COCO Centers
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- CLEAN FOOTER MATCHING EDUSHASTRA.COM                                  -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#0B1E38] text-slate-300 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Brand & Address -->
         <div>
-          <p class="font-display font-700 text-white text-base">Next Batch Starts March 31</p>
-          <p class="text-ink-200 text-xs mt-1">Weekday & Weekend options · Seats filling fast</p>
+          <div class="font-display text-xl font-extrabold text-white">EduShastra Education</div>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400">
+            India's Premier Philanthropic Educational Group — 100% COCO Centers, 5-Level Percentile-Based Batching, and Reserve-Backed Break-Even Excellence.
+          </p>
+          <p class="mt-4 text-xs leading-relaxed text-slate-400">
+            <strong class="text-slate-200">Indore Knowledge House:</strong><br />
+            EduShastra Education &amp; Real Estate Group, Indore, Madhya Pradesh, India
+          </p>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ══════════════════════════════
-     HERO SECTION
-══════════════════════════════ -->
-<section class="hero-bg relative min-h-[75vh] flex items-center py-6 px-6">
-  <!-- Decorative blobs -->
-  <div class="absolute inset-0 pointer-events-none overflow-hidden">
-    <div class="absolute top-1/3 right-10 w-96 h-96 rounded-full bg-brand-500/5 blur-3xl"></div>
-    <div class="absolute bottom-10 left-1/4 w-80 h-80 rounded-full bg-brand-400/5 blur-3xl"></div>
-    <div class="absolute top-20 left-10 w-64 h-64 rounded-full bg-brand-500/5 blur-3xl"></div>
-  </div>
+        <!-- Quick Links -->
+        <div>
+          <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">Quick Links</h3>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li><a href="https://www.edushastra.com/" target="_blank" rel="noopener" class="hover:text-white transition-colors">Home</a></li>
+            <li><a href="https://www.edushastra.com/cat-2027-coaching/" target="_blank" rel="noopener" class="hover:text-white transition-colors">CAT 2027 Coaching</a></li>
+            <li><a href="https://www.edushastra.com/edushastra-results/" target="_blank" rel="noopener" class="hover:text-white transition-colors">Audited Results</a></li>
+            <li><a href="https://www.edushastra.com/contact-us/" target="_blank" rel="noopener" class="hover:text-white transition-colors">100% COCO Study Centers</a></li>
+          </ul>
+        </div>
 
-  <div class="max-w-5xl mx-auto w-full relative z-10">
-    <!-- Centered Card -->
-    <div class="bg-white/5 border border-white/10 rounded-2xl px-12 py-16 text-center reveal">
-
-      <!-- Heading -->
-      <h1 class="font-display text-5xl md:text-6xl font-900 tracking-tight text-white mb-4">
-        ABOUT EDUSHASTRA
-      </h1>
-
-      <!-- Tagline row -->
-      <p class="text-brand-400 font-semibold text-sm uppercase tracking-widest mb-10 flex items-center justify-center gap-3">
-        <span>Think Big</span>
-        <span class="opacity-50">•</span>
-        <span>Innovate</span>
-        <span class="opacity-50">•</span>
-        <span>Scale Up</span>
-        <span class="opacity-50">•</span>
-        <span>Disrupt</span>
-      </p>
-
-      <!-- Body -->
-      <p class="text-base text-ink-200 leading-relaxed max-w-2xl mx-auto">
-        Founded by alumni from IIT, IIM, and Ivy League institutions, EduShastra is a rapidly expanding EdTech
-        force built at the intersection of profit and purpose. We are a unique Education & Real Estate Group
-        proving that rapid business scaling and profound social impact can coexist seamlessly.
-      </p>
-
-    </div>
-  </div>
-</section>
-
-
-
-
-
-<!-- ══════════════════════════════
-     GROWTH & K-FACTOR
-══════════════════════════════ -->
-<section id="growth-strategy" class="py-6 px-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="grid lg:grid-cols-2 gap-8">
-
-      <!-- LEFT CARD: Unprecedented Growth & The K-Factor -->
-      <div class="glass rounded-3xl p-10 border border-white/10 reveal">
-        <h2 class="font-display text-2xl md:text-3xl font-800 text-white mb-6">
-          Unprecedented Growth &amp; The K-Factor
-        </h2>
-
-        <p class="text-ink-200 leading-relaxed mb-4 text-sm">
-          Since our inaugural year with <strong class="text-white">₹1.85 CR in revenue</strong>, we have maintained an aggressive
-          <strong class="text-brand-400">130–170% YoY growth</strong> trajectory. In FY 2023–2026, we leveraged this financial strength to honor our
-          philanthropic roots by providing our entire curriculum completely free of charge.
-        </p>
-
-        <p class="text-ink-200 leading-relaxed mb-8 text-sm">
-          This deliberate strategic move catalyzed a viral growth loop—<strong class="text-white">The K-Factor</strong>—solidifying our position as a dominant market leader. While
-          trading short-term margins, we achieved a massive surge in brand equity:
-        </p>
-
-        <!-- Bullet list -->
-        <ul class="space-y-4">
-          <li class="flex items-center gap-3 pb-4 border-b border-white/10">
-            <span class="text-brand-500 font-bold text-lg leading-none">✓</span>
-            <span class="text-brand-400 font-semibold text-sm">6 Lakh+ Social Media Followers</span>
-          </li>
-          <li class="flex items-center gap-3 pb-4 border-b border-white/10">
-            <span class="text-brand-500 font-bold text-lg leading-none">✓</span>
-            <span class="text-brand-400 font-semibold text-sm">3 Lakh+ YouTube Subscribers</span>
-          </li>
-          <li class="flex items-center gap-3">
-            <span class="text-brand-500 font-bold text-lg leading-none">✓</span>
-            <span class="text-brand-400 font-semibold text-sm">Exponential Social Impact</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- RIGHT CARD: Our Unique Business Strategy -->
-      <div class="glass rounded-3xl p-10 border border-white/10 reveal">
-        <h2 class="font-display text-2xl md:text-3xl font-800 text-white mb-4">
-          Our Unique Business Strategy
-        </h2>
-
-        <p class="text-ink-200 leading-relaxed mb-8 text-sm">
-          We operate on a distinctive model that prioritizes product excellence
-          and organic growth over traditional marketing.
-        </p>
-
-        <!-- Strategy bullet list -->
-        <ul class="space-y-6">
-          <li class="flex items-start gap-3 pb-6 border-b border-white/10">
-            <span class="text-brand-500 font-bold text-lg leading-none mt-0.5">✓</span>
-            <p class="text-ink-200 text-sm leading-relaxed">
-              <strong class="text-brand-400">Product-Centric Approach:</strong> We believe a strong product
-              inherently requires <strong class="text-brand-400">"Zero Marketing."</strong>
-              Our results and students do the talking.
-            </p>
-          </li>
-          <li class="flex items-start gap-3 pb-6 border-b border-white/10">
-            <span class="text-brand-500 font-bold text-lg leading-none mt-0.5">✓</span>
-            <p class="text-ink-200 text-sm leading-relaxed">
-              <strong class="text-brand-400">Financial Independence:</strong> We experience steady organic growth
-              and have <strong class="text-brand-400">deliberately declined external funding</strong> to maintain our
-              independent mission.
-            </p>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="text-brand-500 font-bold text-lg leading-none mt-0.5">✓</span>
-            <p class="text-ink-200 text-sm leading-relaxed">
-              <strong class="text-brand-400">Lean Operations:</strong> Operating <strong class="text-brand-400">without a Sales &amp; Marketing
-              Department</strong>, we rely entirely on our students and product quality
-              as our primary strength.
-            </p>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════
-     PHILANTHROPIC MISSION
-══════════════════════════════ -->
-<section id="mission" class="py-6 px-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="text-center mb-16">
-      <span class="accent-line reveal mx-auto" style="margin: 0 auto 1.5rem;"></span>
-      <h2 class="font-display text-4xl md:text-5xl font-800 text-white mb-4 reveal">
-        Our <span class="text-brand-500">Philanthropic Mission</span>
-      </h2>
-      <p class="text-ink-200 max-w-2xl mx-auto reveal">
-        Every decision we make is guided by a single north star: <em>For People, Not for Profits.</em>
-      </p>
-    </div>
-
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-      <div class="reveal mission-card glass rounded-2xl p-6 border border-white/10">
-        <div class="text-4xl mb-4">🎓</div>
-        <h4 class="font-display text-lg font-700 text-white mb-3">Affordable Quality Education</h4>
-        <p class="text-ink-300 text-sm leading-relaxed">
-          We offer diverse educational solutions — from Test Prep and Business Courses to Special and Moral Education — at the <strong class="text-brand-400">lowest market prices</strong>.
-        </p>
-      </div>
-
-      <div class="reveal mission-card glass rounded-2xl p-6 border border-white/10">
-        <div class="text-4xl mb-4">🤝</div>
-        <h4 class="font-display text-lg font-700 text-white mb-3">"For People, Not for Profits"</h4>
-        <p class="text-ink-300 text-sm leading-relaxed">
-          This is our foundational ideology. We are a <strong class="text-brand-400">people-centric organization</strong> providing world-class education at minimal cost.
-        </p>
-      </div>
-
-      <div class="reveal mission-card glass rounded-2xl p-6 border border-white/10">
-        <div class="text-4xl mb-4">🔋</div>
-        <h4 class="font-display text-lg font-700 text-white mb-3">Self-Sustainability</h4>
-        <p class="text-ink-300 text-sm leading-relaxed">
-          We aim for <strong class="text-brand-400">complete self-sufficiency</strong> through our earnings, pursuing our mission without relying on external charity or funding.
-        </p>
-      </div>
-
-      <div class="reveal mission-card glass rounded-2xl p-6 border border-white/10">
-        <div class="text-4xl mb-4">⚖️</div>
-        <h4 class="font-display text-lg font-700 text-white mb-3">Opposing Commercialization</h4>
-        <p class="text-ink-300 text-sm leading-relaxed">
-          We stand fundamentally against the <strong class="text-brand-400">profit-driven privatization</strong> of education that prioritizes ability to pay over merit.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ══════════════════════════════
-     EVOLUTION / DARK BANNER
-══════════════════════════════ -->
-<section id="evolution" class="py-6 px-6">
-  <div class="max-w-5xl mx-auto">
-    <div class="reveal rounded-3xl overflow-hidden relative" style="background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%); border: 1px solid rgba(249,115,22,0.2);">
-      <!-- Top accent -->
-      <div class="h-1 w-full bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600"></div>
-
-      <div class="p-10 md:p-16">
-        <div class="absolute top-10 right-10 w-64 h-64 rounded-full bg-brand-500/08 blur-3xl pointer-events-none"></div>
-
-        <p class="text-brand-400 font-semibold text-sm uppercase tracking-widest mb-4">The Evolution</p>
-        <h2 class="font-display text-3xl md:text-5xl font-800 text-white mb-8 leading-tight">
-          Redefining the<br/>Industry Standard
-        </h2>
-        <p class="text-ink-200 text-lg leading-relaxed mb-8 max-w-3xl">
-          We are not just growing — we are redefining the industry standard. By trading short-term margins for long-term ecosystem leadership, we are now parlaying this massive reach into our most significant milestone yet: the transformation of EduShastra from a premier Test Prep leader into a <span class="text-brand-500">COMPREHENSIVE, HOLISTIC EDUCATION COMPANY.</span> We are here to support a student's journey from foundational learning to ultimate professional success — bridging the gap between aspiration and achievement for every Indian student, regardless of financial background.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════
-     FOOTER
-══════════════════════════════ -->
-<footer class="border-t border-white/06 bg-ink-900 pt-16 pb-8 px-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="grid md:grid-cols-4 gap-12 mb-12">
-      <div class="md:col-span-1 space-y-4">
-        <p class="font-display text-2xl font-800 text-white">Edu<span class="text-brand-500">Shastra</span></p>
-        <p class="text-ink-400 text-sm leading-relaxed">Affordable Quality Education for All. For People, Not Profits. Since 2016.</p>
-        <div class="flex gap-3 mt-4">
-          <a href="https://www.facebook.com/EduShastra.Philanthropy/" target="_blank" class="glass w-9 h-9 rounded-full flex items-center justify-center text-xs hover:border-brand-500/30 transition-all">fb</a>
-          <a href="https://www.instagram.com/edushastra/" target="_blank" class="glass w-9 h-9 rounded-full flex items-center justify-center text-xs hover:border-brand-500/30 transition-all">ig</a>
-          <a href="https://www.linkedin.com/company/edushastra" target="_blank" class="glass w-9 h-9 rounded-full flex items-center justify-center text-xs hover:border-brand-500/30 transition-all">in</a>
-          <a href="https://www.youtube.com/c/EduShastra" target="_blank" class="glass w-9 h-9 rounded-full flex items-center justify-center text-xs hover:border-brand-500/30 transition-all">yt</a>
+        <!-- Contact & Social -->
+        <div>
+          <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">Contact &amp; Connect</h3>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>Phone: <a href="tel:01147082205" class="text-white font-medium hover:underline">011-47082205</a></li>
+            <li>Email: <a href="mailto:contact@edushastra.com" class="text-white font-medium hover:underline">contact@edushastra.com</a></li>
+          </ul>
+          <div class="mt-5 flex flex-wrap gap-2.5 text-xs font-semibold">
+            <a href="https://www.youtube.com/c/EduShastra" target="_blank" rel="noopener" class="rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-royal transition-colors">YouTube</a>
+            <a href="https://www.linkedin.com/company/edushastra/" target="_blank" rel="noopener" class="rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-royal transition-colors">LinkedIn</a>
+            <a href="https://www.instagram.com/edushastra/" target="_blank" rel="noopener" class="rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-royal transition-colors">Instagram</a>
+            <a href="https://www.facebook.com/EduShastra.Philanthropy/" target="_blank" rel="noopener" class="rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-royal transition-colors">Facebook</a>
+          </div>
         </div>
       </div>
 
-      <div class="space-y-4">
-        <p class="font-semibold text-white text-sm">Courses</p>
-        <ul class="space-y-2 text-ink-400 text-sm">
-          <li><a href="https://www.edushastra.com/cat-2026/" class="hover:text-brand-400 transition-colors">CAT 2026</a></li>
-          <li><a href="https://www.edushastra.com/gmat-prep/" class="hover:text-brand-400 transition-colors">GMAT Focus</a></li>
-          <li><a href="https://www.edushastra.com/common-universities-entrance-test/" class="hover:text-brand-400 transition-colors">CUET 2026</a></li>
-          <li><a href="https://www.edushastra.com/xat-preparation/" class="hover:text-brand-400 transition-colors">XAT Prep</a></li>
-          <li><a href="https://www.edushastra.com/sat-preparation/" class="hover:text-brand-400 transition-colors">SAT Prep</a></li>
-        </ul>
-      </div>
-
-      <div class="space-y-4">
-        <p class="font-semibold text-white text-sm">Company</p>
-        <ul class="space-y-2 text-ink-400 text-sm">
-          <li><a href="https://www.edushastra.com/about-us/" class="hover:text-brand-400 transition-colors">About Us</a></li>
-          <li><a href="https://www.edushastra.com/why-us/" class="hover:text-brand-400 transition-colors">Why Us</a></li>
-          <li><a href="https://www.edushastra.com/edushastra-results/" class="hover:text-brand-400 transition-colors">Results</a></li>
-          <li><a href="https://www.edushastra.com/blog/" class="hover:text-brand-400 transition-colors">Blog</a></li>
-          <li><a href="https://www.edushastra.com/contact-us/" class="hover:text-brand-400 transition-colors">Contact</a></li>
-        </ul>
-      </div>
-
-      <div class="space-y-4">
-        <p class="font-semibold text-white text-sm">Get in Touch</p>
-        <ul class="space-y-2 text-ink-400 text-sm">
-          <li><a href="tel:01147082205" class="hover:text-brand-400 transition-colors">011-47082205</a></li>
-          <li><a href="mailto:contact@edushastra.com" class="hover:text-brand-400 transition-colors">contact@edushastra.com</a></li>
-          <li class="text-xs leading-relaxed pt-2">EduShastra Knowledge House<br/>6th Floor, Brilliant Solitaire,<br/>Vijay Nagar, Indore, MP</li>
-        </ul>
+      <div class="mt-10 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <p>© 2026 EduShastra Education. All Rights Reserved.</p>
+        <p>For People, Not for Profits.</p>
       </div>
     </div>
+  </footer>
 
-    <div class="border-t border-white/06 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-ink-400 text-xs">
-      <p>© 2026 EduShastra Education Solutions Pvt. Ltd. All rights reserved.</p>
-      <div class="flex gap-4">
-        <a href="https://www.edushastra.com/terms-conditions-and-policies/" class="hover:text-brand-400 transition-colors">Terms</a>
-        <a href="https://www.edushastra.com/privacy-policy/" class="hover:text-brand-400 transition-colors">Privacy</a>
-        <a href="https://www.edushastra.com/hr-policy/" class="hover:text-brand-400 transition-colors">HR Policy</a>
-      </div>
-    </div>
-  </div>
-</footer>
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE CONTROLS SCRIPT                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Highlight New Additions Toggle
+      const toggleBtn = document.getElementById('highlightToggleBtn');
+      const toggleDot = document.getElementById('toggleDot');
+      const toggleLabel = document.getElementById('toggleStateLabel');
 
-<!-- ══════════════════════════════
-     JAVASCRIPT
-══════════════════════════════ -->
-<script>
-  // Navbar scroll effect
-  const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => {
-    navbar.style.background = window.scrollY > 80
-      ? 'rgba(13,13,13,0.97)'
-      : 'rgba(13,13,13,0.8)';
-  });
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const isActive = document.body.classList.toggle('show-highlights');
+          toggleBtn.setAttribute('aria-pressed', String(isActive));
 
-  // Scroll reveal
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('revealed'), i * 80);
-        observer.unobserve(entry.target);
+          if (isActive) {
+            toggleDot.classList.remove('bg-slate-300');
+            toggleDot.classList.add('bg-emeraldcheck');
+            toggleLabel.textContent = 'ON';
+            toggleLabel.classList.remove('bg-slate-100', 'text-slate-500');
+            toggleLabel.classList.add('bg-emerald-100', 'text-emerald-800');
+          } else {
+            toggleDot.classList.remove('bg-emeraldcheck');
+            toggleDot.classList.add('bg-slate-300');
+            toggleLabel.textContent = 'OFF';
+            toggleLabel.classList.remove('bg-emerald-100', 'text-emerald-800');
+            toggleLabel.classList.add('bg-slate-100', 'text-slate-500');
+          }
+        });
+      }
+
+      // 2. Mobile Navigation Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+        });
       }
     });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  // Smooth scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
-</script>
-
+  </script>
 </body>
 </html>
