@@ -1,0 +1,143 @@
+---
+/**
+ * Main EduShastra site navbar: full menu with dropdowns, Free Coaching button,
+ * Google login / profile menu (Supabase) and a mobile menu.
+ *
+ * Usage:   import MainNavbar from '../components/MainNavbar.astro';   <MainNavbar />
+ *
+ * Theme-neutral: it only uses the Tailwind tokens (brand / ink) from the page's
+ * tailwind.config, so it follows whichever theme the page defines (light or teal).
+ * Needs src/lib/supabase.(js|ts) exporting `supabase`, same as the calculator page.
+ *
+ * Listen for logout on a page with:
+ *   window.addEventListener('es:logout', () => { ... })
+ */
+type Item = [label: string, href: string, sub?: [string, string][]];
+interface Props { menu?: Item[]; cta?: { label: string; href: string } }
+
+const U = "https://www.edushastra.com";
+const u = (p: string) => (p.startsWith("http") ? p : U + p);
+
+const {
+  menu = [
+    ["Home", "/"],
+    ["About Us", "/about-us/"],
+    ["Courses", "/courses/", [["CAT 2027 Coaching", "/cat-2027-coaching"], ["Live Online Academy", "/live-online-academy/"], ["GMAT Preparation", "/gmat-coaching/"], ["GMCAT Prep", "/gmat-cat-coaching/"], ["CAT Preparation", "/cat-coaching/"], ["CUET (UG) 2026 & 2027", "/common-universities-entrance-test/"], ["SAT Preparation", "/sat-preparation/"], ["XAT Preparation", "/xat-preparation/"], ["SNAP Preparation", "/snap-preparation/"], ["NMAT Preparation", "/nmat-preparation/"], ["Mapping Test", "/new-mapping-test/"], ["Profile Evaluator", "/profile-evaluator/"]]],
+    ["Free Coaching", "/free-study-suite/", [["Free Daily Practice Tests", "/daily-free-practice-test/"], ["Free CAT Sectional Tests", "/cat-mocks/"], ["Free CAT 2026 Mocks", "/free-cat-mocks/"], ["Student Login", "https://edushastra-free.onrender.com/"]]],
+    ["Why Us?", "/why-us/"],
+    ["All Results", "/edushastra-results/", [["CAT 2026 Exam Analysis", "/cat-2026-exam-analysis/"], ["CAT 2026 Score Calculator", "/cat-score-calculator-2026/"], ["CAT 2026 Percentile Predictor", "/cat-percentile-predictor/"], ["CAT 2026 Score vs Percentile", "/cat-score-vs-percentile-2026/"], ["Profile Evaluator", "/profile-evaluator/"], ["2025 Results", "/edushastra-caresults/"], ["2024 Results", "/cat-2024-results/"], ["2023 Results", "/cat-2023-results/"], ["2022 Results", "/cat-2022-results/"]]],
+    ["Blog", "/blog/"],
+    ["Contact Us", "/contact-us/"],
+  ],
+  cta = { label: "Free Coaching", href: "/free-study-suite/" },
+} = Astro.props;
+---
+
+<nav class="fixed top-0 left-0 right-0 z-50 bg-ink-800/90 backdrop-blur-xl border-b border-ink-100/10" aria-label="Main">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4">
+    <a href={U + "/"} class="shrink-0"><img src="https://www.edushastra.com/wp-content/uploads/2024/09/cropped-eduShastra_new_main.png" alt="EduShastra Education" width="75" height="20" class="h-7 w-auto" /></a>
+
+    <ul class="hidden xl:flex items-center gap-5 text-sm font-bold text-ink-200">
+      {menu.map(([label, href, sub]) => (
+        <li class="group relative">
+          <a href={u(href)} class="inline-block py-3 hover:text-brand-400">{label}{sub && <span aria-hidden="true"> ▾</span>}</a>
+          {sub && (
+            <ul class="absolute left-0 top-full hidden min-w-[16rem] rounded-xl border border-ink-100/15 bg-ink-800 p-2 shadow-lg group-hover:block group-focus-within:block">
+              {sub.map(([l, h]) => <li><a href={u(h)} class="block rounded-lg px-3 py-2 hover:bg-ink-100/10 hover:text-brand-400">{l}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <a href={u(cta.href)} class="hidden sm:inline-block rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-ink-800 transition hover:brightness-110">{cta.label}</a>
+
+      <div id="account" class="relative">
+        <button id="login-btn" type="button" aria-label="Log in" class="invisible flex items-center gap-2 rounded-full border border-ink-100/20 px-3 py-2 text-sm font-bold text-ink-100 hover:border-brand-400">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span class="hidden sm:inline">Log in</span>
+        </button>
+        <button id="profile-btn" type="button" aria-label="Your profile" aria-haspopup="true" aria-expanded="false" class="hidden h-10 w-10 overflow-hidden rounded-full border border-brand-500 bg-ink-700 text-sm font-bold text-brand-400">
+          <img id="avatar" class="hidden h-full w-full object-cover" alt="" referrerpolicy="no-referrer" /><span id="initial"></span>
+        </button>
+        <div id="menu" class="absolute right-0 mt-2 hidden w-64 rounded-xl border border-ink-100/15 bg-ink-800 p-4 text-sm shadow-lg">
+          <p id="m-name" class="truncate font-semibold text-ink-100"></p>
+          <p id="m-email" class="truncate text-ink-200"></p>
+          <button id="logout" type="button" class="mt-3 w-full rounded-lg border border-ink-100/20 py-2 text-ink-100 hover:border-brand-400">Log out</button>
+        </div>
+      </div>
+
+      <button id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" class="xl:hidden flex h-10 w-10 items-center justify-center rounded-full border border-ink-100/20 text-ink-100">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden max-h-[75vh] overflow-y-auto border-t border-ink-100/10 bg-ink-800 px-6 py-3 xl:hidden">
+    <ul class="text-sm font-bold text-ink-100">
+      {menu.map(([label, href, sub]) => (
+        <li>
+          {sub ? (
+            <details class="group">
+              <summary class="flex cursor-pointer list-none items-center justify-between py-2.5 hover:text-brand-400">
+                {label}<span aria-hidden="true" class="transition group-open:rotate-180">▾</span>
+              </summary>
+              <ul class="mb-2 ml-3 border-l border-ink-100/15 pl-3 font-medium text-ink-200">
+                <li><a href={u(href)} class="block py-2 hover:text-brand-400">All {label}</a></li>
+                {sub.map(([l, h]) => <li><a href={u(h)} class="block py-2 hover:text-brand-400">{l}</a></li>)}
+              </ul>
+            </details>
+          ) : (
+            <a href={u(href)} class="block py-2.5 hover:text-brand-400">{label}</a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  import { supabase } from '../lib/supabase'
+
+  const $ = (id) => document.getElementById(id)
+
+  // ---- account icon ----
+  function renderAccount(session) {
+    if (session) {
+      const m = session.user.user_metadata || {}
+      const name = m.full_name || m.name || 'Student'
+      $('m-name').textContent = name
+      $('m-email').textContent = session.user.email || ''
+      $('initial').textContent = name.charAt(0).toUpperCase()
+      if (m.avatar_url) { $('avatar').src = m.avatar_url; $('avatar').classList.remove('hidden'); $('initial').classList.add('hidden') }
+      $('login-btn').classList.add('hidden'); $('profile-btn').classList.remove('hidden')
+    } else {
+      $('profile-btn').classList.add('hidden'); $('menu').classList.add('hidden')
+      $('login-btn').classList.remove('hidden', 'invisible')
+    }
+  }
+  supabase.auth.getSession().then(({ data }) => renderAccount(data.session))
+  supabase.auth.onAuthStateChange((_e, session) => renderAccount(session))
+
+  $('login-btn').addEventListener('click', () =>
+    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } })
+  )
+  $('profile-btn').addEventListener('click', () => {
+    const open = $('menu').classList.toggle('hidden') === false
+    $('profile-btn').setAttribute('aria-expanded', String(open))
+  })
+  document.addEventListener('click', (e) => { if (!$('account').contains(e.target)) $('menu').classList.add('hidden') })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('menu').classList.add('hidden') })
+  $('logout').addEventListener('click', async () => {
+    await supabase.auth.signOut()
+    window.dispatchEvent(new CustomEvent('es:logout')) // pages can react (e.g. hide a result card)
+  })
+
+  // ---- mobile menu ----
+  const mb = $('menu-btn'), mm = $('mobile-menu')
+  mb.addEventListener('click', () => {
+    const open = mm.classList.toggle('hidden') === false
+    mb.setAttribute('aria-expanded', String(open))
+  })
+</script>
