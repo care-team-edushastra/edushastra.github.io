@@ -85,6 +85,8 @@ const ld = [
   { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faqs.map(([q, a]) => ({
     "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })) },
 ];
+import MediaScroller from "../components/MediaScroller.astro";
+
 ---
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">

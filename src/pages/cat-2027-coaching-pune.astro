@@ -116,6 +116,8 @@ const orgLd = { "@context": "https://schema.org", "@type": "EducationalOrganizat
   ...(city.geo ? { "geo": { "@type": "GeoCoordinates", "latitude": city.geo[0], "longitude": city.geo[1] } } : {}),
   "areaServed": { "@type": "City", "name": N },
   "sameAs": ["https://www.facebook.com/EduShastra.Philanthropy/", "https://www.instagram.com/edushastra/", "https://www.linkedin.com/company/edushastra", "https://www.youtube.com/channel/UCjLd8GlyCosf2jD49kdUGhA"] };
+import MediaScroller from "../components/MediaScroller.astro";
+
 ---
 <!DOCTYPE html>
 <html lang="en-IN" class="scroll-smooth">
