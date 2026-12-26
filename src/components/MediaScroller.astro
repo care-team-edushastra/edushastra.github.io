@@ -3,20 +3,21 @@
 // Self-contained: does not depend on Tailwind or page-level CSS.
 const { title = "EduShastra in Media & News" } = Astro.props;
 
-const img = "https://www.edushastra.com/wp-content/uploads/2026/04/";
+const img = "https://www.edushastra.com/wp-content/uploads";
 const slug = "edushastra-announces-strategic-national-expansion-26-new-coco-centers-to-launch-by-2026-following-record-breaking-2025-results";
 
 const items = [
-  { label: "ANI News", image: "ani-news.webp", text: "26 New Centers by 2026: EduShastra Doubles National Footprint", link: `https://www.aninews.in/news/business/${slug}20260406184910/` },
-  { label: "Tribune India", image: "tribune.webp", text: "3 Lakh+ YouTube Subscribers: Outpacing India's Legacy Test-Prep Giants", link: `https://www.tribuneindia.com/news/business/${slug}/` },
-  { label: "Dailyhunt", image: "dailyhunt.webp", text: "IIM & IBS Alumni Leading: Meet the Highest-Rated Mentors in Indian Test Preparation", link: "https://m.dailyhunt.in/news/india/english/ani+english-epaper-anieng/edushastra+announces+strategic+national+expansion+26+new+coco+centers+to+launch+by+2026+following+recordbreaking+2025+results-newsid-n707450317?" },
-  { label: "Lokmat Times", image: "Lokmat-1.webp", text: "IQ-Mapped Batching: Only 5-Level Percentile Segregation System in India", link: `https://www.lokmattimes.com/business/${slug}/` },
-  { label: "Business Journal", image: "Business-Journal.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://businessjournal.agency/${slug}/` },
-  { label: "Maharashtra Samachar", image: "Maharashtra.webp", text: "Apex-25 Elite Batches: Hyper-Personalized Mentorship for Top Percentile Achievers.", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
-  { label: "Big News Network", image: "Big-news-Network-e1775799817666.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://www.bignewsnetwork.com/news/278967341/${slug}#google_vignette` },
-  { label: "Delhi Live News", image: "Delhi-News.webp", text: "Apex-25: Where Elite Meets Exclusive – Limited to 25 Toppers Only", link: `https://www.lokmattimes.com/business/${slug}/` },
-  { label: "Indian Economic Observer", image: "Indian-economic.webp", text: "EduShastra Announces Landmark Expansion: 26 New Centers to Double National Footprint by 2026", link: `https://www.indianeconomicobserver.com/news/${slug}20260406184907/` },
-  { label: "World News Network", image: "world-news-network.webp", text: "Competitive Learning Environments: How Homogeneous Batching Accelerates Progress", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
+  { label: "Republic World", image: "/2026/12/republic.webp", text: "EduShastra Leads Among Top 5 CAT 2027 Coaching Institutes", link: `https://www.republicworld.com/initiatives/top-5-cat-2027-coaching-institutes-in-india-edushastra-leads-with-5-level-percentile-batching-philanthropy-2026-12-24-144049` },
+  { label: "ANI News", image: "/2026/04/ani-news.webp", text: "26 New Centers by 2026: EduShastra Doubles National Footprint", link: `https://www.aninews.in/news/business/${slug}20260406184910/` },
+  { label: "Tribune India", image: "/2026/04/tribune.webp", text: "3 Lakh+ YouTube Subscribers: Outpacing India's Legacy Test-Prep Giants", link: `https://www.tribuneindia.com/news/business/${slug}/` },
+  { label: "Dailyhunt", image: "/2026/04/dailyhunt.webp", text: "IIM & IBS Alumni Leading: Meet the Highest-Rated Mentors in Indian Test Preparation", link: "https://m.dailyhunt.in/news/india/english/ani+english-epaper-anieng/edushastra+announces+strategic+national+expansion+26+new+coco+centers+to+launch+by+2026+following+recordbreaking+2025+results-newsid-n707450317?" },
+  { label: "Lokmat Times", image: "/2026/04/Lokmat-1.webp", text: "IQ-Mapped Batching: Only 5-Level Percentile Segregation System in India", link: `https://www.lokmattimes.com/business/${slug}/` },
+  { label: "Business Journal", image: "/2026/04/Business-Journal.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://businessjournal.agency/${slug}/` },
+  { label: "Maharashtra Samachar", image: "/2026/04/Maharashtra.webp", text: "Apex-25 Elite Batches: Hyper-Personalized Mentorship for Top Percentile Achievers.", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
+  { label: "Big News Network", image: "/2026/04/Big-news-Network-e1775799817666.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://www.bignewsnetwork.com/news/278967341/${slug}#google_vignette` },
+  { label: "Delhi Live News", image: "/2026/04/Delhi-News.webp", text: "Apex-25: Where Elite Meets Exclusive – Limited to 25 Toppers Only", link: `https://www.lokmattimes.com/business/${slug}/` },
+  { label: "Indian Economic Observer", image: "/2026/04/Indian-economic.webp", text: "EduShastra Announces Landmark Expansion: 26 New Centers to Double National Footprint by 2026", link: `https://www.indianeconomicobserver.com/news/${slug}20260406184907/` },
+  { label: "World News Network", image: "/2026/04/world-news-network.webp", text: "Competitive Learning Environments: How Homogeneous Batching Accelerates Progress", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
 ];
 ---
 
