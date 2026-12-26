@@ -1,0 +1,78 @@
+---
+// src/components/MediaScroller.astro
+// Self-contained: does not depend on Tailwind or page-level CSS.
+const { title = "EduShastra in Media & News" } = Astro.props;
+
+const img = "https://www.edushastra.com/wp-content/uploads/2026/04/";
+const slug = "edushastra-announces-strategic-national-expansion-26-new-coco-centers-to-launch-by-2026-following-record-breaking-2025-results";
+
+const items = [
+  { label: "ANI News", image: "ani-news.webp", text: "26 New Centers by 2026: EduShastra Doubles National Footprint", link: `https://www.aninews.in/news/business/${slug}20260406184910/` },
+  { label: "Tribune India", image: "tribune.webp", text: "3 Lakh+ YouTube Subscribers: Outpacing India's Legacy Test-Prep Giants", link: `https://www.tribuneindia.com/news/business/${slug}/` },
+  { label: "Dailyhunt", image: "dailyhunt.webp", text: "IIM & IBS Alumni Leading: Meet the Highest-Rated Mentors in Indian Test Preparation", link: "https://m.dailyhunt.in/news/india/english/ani+english-epaper-anieng/edushastra+announces+strategic+national+expansion+26+new+coco+centers+to+launch+by+2026+following+recordbreaking+2025+results-newsid-n707450317?" },
+  { label: "Lokmat Times", image: "Lokmat-1.webp", text: "IQ-Mapped Batching: Only 5-Level Percentile Segregation System in India", link: `https://www.lokmattimes.com/business/${slug}/` },
+  { label: "Business Journal", image: "Business-Journal.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://businessjournal.agency/${slug}/` },
+  { label: "Maharashtra Samachar", image: "Maharashtra.webp", text: "Apex-25 Elite Batches: Hyper-Personalized Mentorship for Top Percentile Achievers.", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
+  { label: "Big News Network", image: "Big-news-Network-e1775799817666.webp", text: "Scientific Progression: Performance Benchmarks Replace Traditional Batching Methods", link: `https://www.bignewsnetwork.com/news/278967341/${slug}#google_vignette` },
+  { label: "Delhi Live News", image: "Delhi-News.webp", text: "Apex-25: Where Elite Meets Exclusive – Limited to 25 Toppers Only", link: `https://www.lokmattimes.com/business/${slug}/` },
+  { label: "Indian Economic Observer", image: "Indian-economic.webp", text: "EduShastra Announces Landmark Expansion: 26 New Centers to Double National Footprint by 2026", link: `https://www.indianeconomicobserver.com/news/${slug}20260406184907/` },
+  { label: "World News Network", image: "world-news-network.webp", text: "Competitive Learning Environments: How Homogeneous Batching Accelerates Progress", link: `https://www.maharashtrasamachar.com/news/${slug}20260406184907/` },
+];
+---
+
+<section class="media-section">
+  <div class="media-wrap">
+    <h3>{title}</h3>
+    <div class="media-scroller">
+      <div class="media-track">
+        <!-- Two identical passes make the loop seamless -->
+        {[0, 1].map(pass => items.map(c => (
+          <a
+            href={c.link}
+            class="media-card"
+            target="_blank"
+            rel="noopener"
+            aria-hidden={pass === 1 ? "true" : undefined}
+            tabindex={pass === 1 ? -1 : undefined}
+          >
+            <p class="media-label">{c.label}</p>
+            <img src={img + c.image} alt={c.label} loading="lazy" />
+            <p class="media-text">{c.text}</p>
+          </a>
+        )))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .media-section { padding: 1.5rem; background: #0d0d0d; color: #f5f5f5; font-family: 'DM Sans', sans-serif; }
+  .media-wrap { max-width: 80rem; margin: 0 auto; }
+  h3 { margin: 0 0 2rem; font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: #f97316; }
+
+  .media-scroller {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+  .media-track { display: flex; width: max-content; padding-top: 4px; animation: media-scroll 40s linear infinite; }
+  .media-track:hover, .media-track:focus-within { animation-play-state: paused; }
+
+  /* margin (not gap) keeps the -50% loop point exact */
+  .media-card {
+    flex: 0 0 280px; box-sizing: border-box; margin-right: 1.5rem; padding: 1.5rem;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); border-radius: 1rem;
+    color: inherit; text-decoration: none; transition: transform .3s, border-color .3s;
+  }
+  .media-card:hover { transform: translateY(-4px); border-color: rgba(249,115,22,0.3); }
+  .media-label { margin: 0 0 .75rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+  .media-text { margin: .75rem 0 0; font-size: .875rem; line-height: 1.6; }
+
+  @keyframes media-scroll { to { transform: translateX(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .media-scroller { overflow-x: auto; }
+    .media-track { animation: none; }
+  }
+</style>
